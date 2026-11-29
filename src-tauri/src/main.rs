@@ -3,6 +3,10 @@
 mod security;
 
 use serde::Serialize;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+
+static TAB_COUNTER: AtomicUsize = AtomicUsize::new(1);
 
 #[derive(Serialize)]
 struct SecurityPosture {
@@ -20,6 +24,30 @@ struct SecurityPosture {
 #[tauri::command]
 fn validate_url(input: String) -> Result<String, String> {
     security::sanitize_navigation_target(&input)
+}
+
+#[tauri::command]
+fn open_hardened_tab(app: AppHandle, input: String, title: Option<String>) -> Result<String, String> {
+    let safe_url = security::sanitize_navigation_target(&input)?;
+    let parsed = Url::parse(&safe_url).map_err(|e| format!("Invalid URL: {e}"))?;
+    let id = TAB_COUNTER.fetch_add(1, Ordering::SeqCst);
+    let label = format!("hart-tab-{id}");
+    let win_title = title.unwrap_or_else(|| format!("Hart Avenue — {safe_url}"));
+
+    if let Some(existing) = app.get_webview_window(&label) {
+        let _ = existing.set_focus();
+        return Ok(safe_url);
+    }
+
+    WebviewWindowBuilder::new(&app, label, WebviewUrl::External(parsed))
+        .title(win_title)
+        .inner_size(1240.0, 820.0)
+        .center()
+        .disable_drag_drop_handler()
+        .build()
+        .map_err(|e| format!("Failed to launch isolated tab: {e}"))?;
+
+    Ok(safe_url)
 }
 
 #[tauri::command]
@@ -41,7 +69,11 @@ fn main() {
     security::apply_process_hardening();
 
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![validate_url, get_security_posture])
+        .invoke_handler(tauri::generate_handler![
+            validate_url,
+            open_hardened_tab,
+            get_security_posture
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Hart Avenue");
 }

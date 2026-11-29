@@ -37,17 +37,22 @@
     }
   }
 
-  // Theme switcher with localStorage persistence
-  const savedTheme = localStorage.getItem("hart-avenue-theme");
-  if (savedTheme) {
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    themeSelect.value = savedTheme;
-  }
-  themeSelect.addEventListener("change", () => {
-    const chosen = themeSelect.value;
+  // Theme pill switcher with localStorage persistence
+  const themeBtns = document.querySelectorAll(".theme-btn[data-theme-choice]");
+  function applyTheme(chosen, announce) {
     document.documentElement.setAttribute("data-theme", chosen);
     localStorage.setItem("hart-avenue-theme", chosen);
-    setStatus("HUD Skin switched to: " + themeSelect.options[themeSelect.selectedIndex].text, false);
+    themeBtns.forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-theme-choice") === chosen);
+    });
+    if (announce) {
+      setStatus("HUD Skin switched to: " + chosen.toUpperCase(), false);
+    }
+  }
+  const savedTheme = localStorage.getItem("hart-avenue-theme");
+  if (savedTheme) applyTheme(savedTheme, false);
+  themeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme-choice"), true));
   });
 
   // Omnibox launch

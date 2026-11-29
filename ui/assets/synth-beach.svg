@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070414"/>
+      <stop offset="32%" stop-color="#1b0938"/>
+      <stop offset="56%" stop-color="#58135e"/>
+      <stop offset="72%" stop-color="#c02669"/>
+      <stop offset="80%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="38%" stop-color="#fb923c"/>
+      <stop offset="75%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#190836"/>
+      <stop offset="35%" stop-color="#0c0724"/>
+      <stop offset="100%" stop-color="#050312"/>
+    </linearGradient>
+    <linearGradient id="sunReflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#e879f9" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <mask id="sunStripes">
+      <rect width="1600" height="900" fill="white"/>
+      <rect x="0" y="525" width="1600" height="5" fill="black"/>
+      <rect x="0" y="544" width="1600" height="7" fill="black"/>
+      <rect x="0" y="566" width="1600" height="9" fill="black"/>
+      <rect x="0" y="590" width="1600" height="12" fill="black"/>
+      <rect x="0" y="618" width="1600" height="15" fill="black"/>
+      <rect x="0" y="648" width="1600" height="19" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Twilight Synthwave Sky -->
+  <rect width="1600" height="670" fill="url(#sky)"/>
+
+  <!-- Retro Starfield -->
+  <g fill="#fdf4ff" opacity="0.65">
+    <circle cx="140" cy="95" r="1.5"/><circle cx="290" cy="60" r="1.2"/><circle cx="430" cy="140" r="1.8"/>
+    <circle cx="570" cy="75" r="1.1"/><circle cx="710" cy="115" r="1.5"/><circle cx="890" cy="65" r="1.7"/>
+    <circle cx="1050" cy="125" r="1.3"/><circle cx="1220" cy="80" r="1.6"/><circle cx="1410" cy="110" r="1.4"/>
+    <circle cx="210" cy="210" r="1.2"/><circle cx="1320" cy="195" r="1.5"/><circle cx="1490" cy="175" r="1.1"/>
+  </g>
+
+  <!-- Ambient Sun Halo -->
+  <circle cx="960" cy="545" r="235" fill="#f43f5e" opacity="0.22" filter="url(#glow)"/>
+
+  <!-- 1980s Striped Synth Sun -->
+  <circle cx="960" cy="545" r="175" fill="url(#sunGrad)" mask="url(#sunStripes)"/>
+
+  <!-- Distant Miami / Bay Skyline Silhouette -->
+  <g fill="#0b051d">
+    <rect x="470" y="618" width="24" height="52"/><rect x="500" y="602" width="32" height="68"/>
+    <rect x="538" y="625" width="22" height="45"/><rect x="568" y="592" width="28" height="78"/>
+    <rect x="602" y="612" width="35" height="58"/><rect x="644" y="630" width="26" height="40"/>
+    <rect x="1220" y="622" width="26" height="48"/><rect x="1252" y="605" width="30" height="65"/>
+    <rect x="1288" y="628" width="24" height="42"/>
+  </g>
+
+  <!-- Ocean & Horizon Glow -->
+  <rect x="0" y="668" width="1600" height="232" fill="url(#ocean)"/>
+  <line x1="0" y1="669" x2="1600" y2="669" stroke="#22d3ee" stroke-width="2.5" opacity="0.85" filter="url(#glow)"/>
+
+  <!-- Shimmering Water Reflection -->
+  <polygon points="820,670 1100,670 1230,900 690,900" fill="url(#sunReflect)"/>
+  <g stroke="#fda4af" stroke-linecap="round" opacity="0.55">
+    <line x1="860" y1="684" x2="1060" y2="684" stroke-width="3"/>
+    <line x1="835" y1="702" x2="1085" y2="702" stroke-width="2.5"/>
+    <line x1="875" y1="724" x2="1045" y2="724" stroke-width="2"/>
+    <line x1="815" y1="748" x2="1105" y2="748" stroke-width="2.5"/>
+    <line x1="855" y1="776" x2="1065" y2="776" stroke-width="2"/>
+    <line x1="795" y1="810" x2="1125" y2="810" stroke-width="2"/>
+  </g>
+
+  <!-- Subtle Synth Perspective Grid on Beach/Water -->
+  <g stroke="#22d3ee" stroke-width="1" opacity="0.22">
+    <line x1="0" y1="715" x2="1600" y2="715"/>
+    <line x1="0" y1="765" x2="1600" y2="765"/>
+    <line x1="0" y1="825" x2="1600" y2="825"/>
+    <line x1="960" y1="670" x2="220" y2="900"/>
+    <line x1="960" y1="670" x2="560" y2="900"/>
+    <line x1="960" y1="670" x2="960" y2="900"/>
+    <line x1="960" y1="670" x2="1360" y2="900"/>
+    <line x1="960" y1="670" x2="1600" y2="855"/>
+  </g>
+
+  <!-- Sweeping Beach Shoreline Curve -->
+  <path d="M 0,775 Q 520,765 880,825 T 1600,855 L 1600,900 L 0,900 Z" fill="#070412"/>
+  <path d="M 0,775 Q 520,765 880,825 T 1600,855" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.65"/>
+
+  <!-- Left Palm Tree Silhouette -->
+  <g fill="#05020d">
+    <path d="M 385,840 Q 415,630 455,440 L 470,444 Q 432,635 408,840 Z"/>
+    <path d="M 462,442 Q 375,405 305,455 Q 375,428 456,450 Z"/>
+    <path d="M 462,442 Q 360,445 315,515 Q 375,468 458,452 Z"/>
+    <path d="M 462,442 Q 410,365 345,375 Q 405,388 458,444 Z"/>
+    <path d="M 464,442 Q 545,390 615,435 Q 545,412 468,448 Z"/>
+    <path d="M 464,442 Q 565,432 618,498 Q 555,456 468,450 Z"/>
+    <path d="M 463,440 Q 505,365 565,372 Q 510,388 465,442 Z"/>
+  </g>
+
+  <!-- Right Palm Tree Silhouette -->
+  <g fill="#05020d">
+    <path d="M 1465,865 Q 1425,640 1375,430 L 1360,434 Q 1408,645 1442,865 Z"/>
+    <path d="M 1368,432 Q 1275,395 1205,448 Q 1278,420 1364,440 Z"/>
+    <path d="M 1368,432 Q 1265,442 1218,512 Q 1280,464 1365,442 Z"/>
+    <path d="M 1368,432 Q 1315,355 1252,368 Q 1312,380 1366,434 Z"/>
+    <path d="M 1370,432 Q 1455,385 1530,432 Q 1458,408 1374,438 Z"/>
+    <path d="M 1370,432 Q 1475,430 1525,495 Q 1462,452 1374,440 Z"/>
+  </g>
+</svg>

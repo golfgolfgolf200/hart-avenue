@@ -50,3 +50,18 @@ jobs:
           releaseBody: "Hardened Linux (.deb, .AppImage) & Windows (.exe, .msi) releases for GameRadioDB.com. Verify SHA256SUMS.txt before installation."
           releaseDraft: true
           prerelease: false
+
+  publish-checksums:
+    needs: build-release
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download release assets, compute SHA256SUMS.txt, and upload to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p release-assets && cd release-assets
+          gh release download "$TAG" --repo "${{ github.repository }}"
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "${{ github.repository }}" --clobber

@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "hart-avenue-hardened-hud",
+  "description": "Strict least-privilege IPC scope for Hart Avenue local HUD only",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

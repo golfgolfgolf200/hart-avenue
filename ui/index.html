@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="neon-synth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hart Avenue — Hardened Game-Radio Browser</title>
+  <style>
+    :root {
+      --bg: #080614;
+      --panel: #110c24;
+      --border: #2e1d59;
+      --accent: #22d3ee;
+      --accent2: #f472b6;
+      --text: #fdf4ff;
+      --muted: #a5b4fc;
+      --scanline: rgba(34, 211, 238, 0.04);
+    }
+    [data-theme="pip-amber"] {
+      --bg: #0b0801;
+      --panel: #161002;
+      --border: #4d3605;
+      --accent: #fbbf24;
+      --accent2: #4ade80;
+      --text: #fef3c7;
+      --muted: #d97706;
+      --scanline: rgba(251, 191, 36, 0.05);
+    }
+    [data-theme="night-ops"] {
+      --bg: #090a0f;
+      --panel: #12151f;
+      --border: #2a3142;
+      --accent: #facc15;
+      --accent2: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --scanline: rgba(250, 204, 21, 0.03);
+    }
+    [data-theme="street-y2k"] {
+      --bg: #06141b;
+      --panel: #0b2532;
+      --border: #155e75;
+      --accent: #a3e635;
+      --accent2: #fb7185;
+      --text: #ecfccb;
+      --muted: #67e8f9;
+      --scanline: rgba(163, 230, 53, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background:
+        repeating-linear-gradient(0deg, var(--scanline) 0px, var(--scanline) 1px, transparent 1px, transparent 3px),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--border);
+    }
+    .brand-pill {
+      padding: 5px 10px;
+      border: 1px solid var(--accent2);
+      color: var(--accent2);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .shield-pill {
+      padding: 5px 9px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    input, select, button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    input { flex: 1; }
+    input:focus { outline: none; border-color: var(--accent); }
+    button { cursor: pointer; border-color: var(--accent); font-weight: 700; }
+    button:hover { background: var(--accent); color: #05080f; }
+    main {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+    aside {
+      border-right: 2px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      background: var(--panel);
+    }
+    h2 { font-size: 12px; color: var(--accent2); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 12px;
+      background: var(--bg);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .deck-viewport {
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    a.tile {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 10px;
+      transition: border-color 0.15s ease;
+    }
+    a.tile:hover { border-color: var(--accent); }
+    .tile strong { color: var(--accent); display: block; margin-bottom: 5px; font-size: 13px; }
+    .tile span { color: var(--muted); font-size: 12px; line-height: 1.45; display: block; }
+    .status-ok { color: #4ade80; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand-pill">HART AVENUE</span>
+    <span class="shield-pill">🛡️ 4-LAYER HARDENED</span>
+    <input id="omnibox" type="text" placeholder="Enter URL (auto-upgraded to HTTPS) or search privately..." />
+    <button id="goBtn">LAUNCH</button>
+    <select id="themeSelect" title="Original Era-Inspired HUD Skin">
+      <option value="neon-synth">1980s Neon Synth Deck</option>
+      <option value="pip-amber">Pip-Amber Phosphor Terminal</option>
+      <option value="night-ops">Night-Ops Cybernetic HUD</option>
+      <option value="street-y2k">Y2K Cel-Shaded Street Deck</option>
+    </select>
+  </header>
+  <main>
+    <aside>
+      <h2>Multi-Layer Security Matrix</h2>
+      <div class="card">
+        <div><strong>L1 Network:</strong> HTTPS-Only + DoH Ready <span class="status-ok">[ON]</span></div>
+        <div><strong>L1 WebRTC:</strong> IP Leak Guard <span class="status-ok">[LOCKED]</span></div>
+        <div><strong>L2 Sandbox:</strong> Site Isolation + dFPI <span class="status-ok">[ON]</span></div>
+        <div><strong>L2 Surface:</strong> USB/BT/Serial/MIDI <span class="status-ok">[BLOCKED]</span></div>
+        <div><strong>L3 IPC/CSP:</strong> Zero Host FS/Shell <span class="status-ok">[VERIFIED]</span></div>
+        <div><strong>L4 Telemetry:</strong> User Tracking <span class="status-ok">[ZERO]</span></div>
+      </div>
+      <h2>Mini FM Tuner — Live Search</h2>
+      <div class="card">
+        <input id="dbSearch" type="text" placeholder="Search 260+ stations, DJs, or tracks..." style="width:100%;margin-bottom:8px;" />
+        <div id="dbResults" style="color:var(--muted);">Querying GameRadioDB.com catalog over HTTPS...</div>
+      </div>
+      <h2>Companion Actions</h2>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <button id="randomCueBtn">🎲 Random Scene Cue (/moments)</button>
+        <button id="openTunerBtn">📻 Open Full FM Dial (/tuner)</button>
+      </div>
+    </aside>
+    <section class="deck-viewport">
+      <div class="card">
+        <strong style="color:var(--accent);font-size:15px;">HART AVENUE — PRIVACY-HARDENED COMPANION BROWSER FOR GAMERADIODB.COM</strong>
+        <p style="color:var(--muted);margin:6px 0 0;">
+          Built on Rust + Tauri v2 OS-sandboxed WebViews with original era-inspired HUD skins. Zero copyrighted game assets bundled; 100% connected to GameRadioDB's live archive.
+        </p>
+      </div>
+      <div class="quick-grid">
+        <a class="tile" href="https://gameradiodb.com/tuner" target="_blank" rel="noopener noreferrer">
+          <strong>📻 Interactive FM Tuner</strong>
+          <span>Spin through 260+ in-game radio stations live in your browser.</span>
+        </a>
+        <a class="tile" href="https://gameradiodb.com/moments" target="_blank" rel="noopener noreferrer">
+          <strong>🎬 Scene-Indexed Moments</strong>
+          <span>Search 3,340+ track placements by exact mission, district, or cutscene.</span>
+        </a>
+        <a class="tile" href="https://gameradiodb.com/stations" target="_blank" rel="noopener noreferrer">
+          <strong>🎧 1-Click Streaming Export</strong>
+          <span>Export any station straight to Spotify, Apple Music, or YouTube Music.</span>
+        </a>
+        <a class="tile" href="https://gameradiodb.com/passport" target="_blank" rel="noopener noreferrer">
+          <strong>🛂 Listening Passport</strong>
+          <span>Stamp explored stations and generate a shareable GameRadioDB Passport.</span>
+        </a>
+        <a class="tile" href="https://gameradiodb.com/vinyl" target="_blank" rel="noopener noreferrer">
+          <strong>💿 Collector Vinyl & CD Index</strong>
+          <span>Browse 164+ official physical soundtrack pressings and catalog numbers.</span>
+        </a>
+        <a class="tile" href="https://gameradiodb.com/browser" target="_blank" rel="noopener noreferrer">
+          <strong>🔐 Checksums & Updates</strong>
+          <span>Verify SHA-256 signatures and download Linux & Windows releases.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

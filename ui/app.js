@@ -149,7 +149,7 @@
   if (!vp || !wallA || !wallB) return;
 
   let current = Number(localStorage.getItem("hart_scene_idx") || 0) % scenes.length;
-  let paused = localStorage.getItem("hart_scene_paused") === "1";
+  let paused = false;
   let zen = localStorage.getItem("hart_zen_mode") === "1";
   let activeLayer = "A";
   let timer = null;
@@ -184,13 +184,13 @@
     if (!pauseBtn) return;
     pauseBtn.textContent = paused ? "▶ Resume" : "⏸ Pause";
     pauseBtn.classList.toggle("active", paused);
-    pauseBtn.title = paused ? "Paused indefinitely (Click to resume 75s cycle)" : "Pause indefinitely on current scene";
+    pauseBtn.title = paused ? "Paused indefinitely (Click to resume 60s cycle)" : "Pause indefinitely on current scene";
   }
 
   function restartTimer() {
     if (timer) clearInterval(timer);
     if (!paused) {
-      timer = setInterval(() => showScene(current + 1), 75000);
+      timer = setInterval(() => showScene(current + 1), 60000);
     }
   }
 
@@ -210,7 +210,6 @@
   if (pauseBtn) {
     pauseBtn.addEventListener("click", () => {
       paused = !paused;
-      localStorage.setItem("hart_scene_paused", paused ? "1" : "0");
       syncPauseUI();
       restartTimer();
     });

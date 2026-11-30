@@ -194,6 +194,8 @@
     .deck-viewport {
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-height: 0;
       padding: 18px;
       gap: 14px;
       overflow-y: auto;
@@ -297,7 +299,7 @@
     <section class="deck-viewport">
       <div id="statusBar" class="status-bar">
         <span id="statusText">Ready — Every launched tab runs in an OS-sandboxed HTTPS-only WebView.</span>
-        <span style="color:var(--muted);">v0.1.8</span>
+        <span style="color:var(--muted);">v0.1.9</span>
       </div>
       <div class="card">
         <strong style="color:var(--accent);font-size:15px;">HART AVENUE — PRIVACY-HARDENED COMPANION BROWSER FOR GAMERADIODB.COM</strong>
@@ -331,7 +333,20 @@
           <span>Verify SHA-256 signatures and download Linux &amp; Windows releases.</span>
         </button>
       </div>
-      <div class="card" style="margin-top:auto;margin-bottom:0;padding:9px 12px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2><div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end;"><button type="button" class="tile" style="padding:7px 12px;border-radius:7px;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I"><strong style="margin:0;font-size:12px;">Mix I</strong></button><button type="button" class="tile" style="padding:7px 12px;border-radius:7px;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II"><strong style="margin:0;font-size:12px;">Mix II</strong></button><button type="button" class="tile" style="padding:7px 12px;border-radius:7px;" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music"><strong style="margin:0;font-size:12px;">Liked Music</strong></button></div></div></div>
+      <div class="card" style="margin-top:auto;margin-bottom:0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
+        <div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap;">
+          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">
+            <strong style="margin:0;font-size:12px;">Mix I</strong>
+          </button>
+          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">
+            <strong style="margin:0;font-size:12px;">Mix II</strong>
+          </button>
+          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">
+            <strong style="margin:0;font-size:12px;">Liked Music</strong>
+          </button>
+        </div>
+      </div>
     </section>
   </main>
   <script src="app.js"></script>

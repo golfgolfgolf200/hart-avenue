@@ -129,3 +129,105 @@
     searchTimer = setTimeout(() => runCatalogSearch(dbSearch.value), 260);
   });
 })();
+
+(function initScenicDeck() {
+  const scenes = [
+    "assets/synth-beach.webp",
+    "assets/night1-hart-avenue.webp",
+    "assets/night-hart-avenue.webp",
+    "assets/morning2-hart-avenue.webp",
+    "assets/morning-hart-avenue.webp",
+    "assets/beach-hart-avenue.webp"
+  ];
+  const vp = document.getElementById("deckViewport");
+  const wallA = document.getElementById("wallA");
+  const wallB = document.getElementById("wallB");
+  const pauseBtn = document.getElementById("scenePauseBtn");
+  const zenBtn = document.getElementById("zenToggleBtn");
+  const restoreBtn = document.getElementById("zenRestoreBtn");
+  const sceneBtns = Array.from(document.querySelectorAll(".scenic-btn[data-scene]"));
+  if (!vp || !wallA || !wallB) return;
+
+  let current = Number(localStorage.getItem("hart_scene_idx") || 0) % scenes.length;
+  let paused = localStorage.getItem("hart_scene_paused") === "1";
+  let zen = localStorage.getItem("hart_zen_mode") === "1";
+  let activeLayer = "A";
+  let timer = null;
+
+  function resolveUrl(idx, cb) {
+    const img = new Image();
+    img.onload = () => cb(scenes[idx]);
+    img.onerror = () => cb(scenes[0]);
+    img.src = scenes[idx];
+  }
+
+  function showScene(idx) {
+    current = ((idx % scenes.length) + scenes.length) % scenes.length;
+    localStorage.setItem("hart_scene_idx", String(current));
+    sceneBtns.forEach((b, i) => b.classList.toggle("active", i === current));
+    resolveUrl(current, (src) => {
+      if (activeLayer === "A") {
+        wallB.style.backgroundImage = `url('${src}')`;
+        wallB.style.opacity = "1";
+        wallA.style.opacity = "0";
+        activeLayer = "B";
+      } else {
+        wallA.style.backgroundImage = `url('${src}')`;
+        wallA.style.opacity = "1";
+        wallB.style.opacity = "0";
+        activeLayer = "A";
+      }
+    });
+  }
+
+  function syncPauseUI() {
+    if (!pauseBtn) return;
+    pauseBtn.textContent = paused ? "▶" : "⏸";
+    pauseBtn.classList.toggle("active", paused);
+    pauseBtn.title = paused ? "Paused indefinitely (Click to resume 45s cycle)" : "Pause indefinitely on current scene";
+  }
+
+  function restartTimer() {
+    if (timer) clearInterval(timer);
+    if (!paused) {
+      timer = setInterval(() => showScene(current + 1), 45000);
+    }
+  }
+
+  function setZen(nextZen) {
+    zen = nextZen;
+    localStorage.setItem("hart_zen_mode", zen ? "1" : "0");
+    vp.classList.toggle("zen-mode", zen);
+  }
+
+  sceneBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showScene(Number(btn.dataset.scene));
+      restartTimer();
+    });
+  });
+
+  if (pauseBtn) {
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      localStorage.setItem("hart_scene_paused", paused ? "1" : "0");
+      syncPauseUI();
+      restartTimer();
+    });
+  }
+
+  if (zenBtn) zenBtn.addEventListener("click", () => setZen(true));
+  if (restoreBtn) restoreBtn.addEventListener("click", () => setZen(false));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.key === "h" || e.key === "H" || (e.key === "Escape" && zen)) {
+      setZen(!zen);
+    }
+  });
+
+  showScene(current);
+  syncPauseUI();
+  setZen(zen);
+  restartTimer();
+})();

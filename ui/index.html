@@ -434,7 +434,7 @@
       <div class="card" style="margin-top:8px;margin-bottom:0;padding:10px 12px;">
         <h2 style="margin-bottom:6px;">Questions, Privacy &amp; Terms</h2>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button type="button" class="tile" style="padding:5px 9px;font-size:10px;" data-url="https://gameradiodb.com/about" data-title="Questions &amp; About GameRadioDB">Questions</button>
+          <button type="button" class="tile" style="padding:5px 9px;font-size:10px;" id="openQuestionsBtn">Questions</button>
           <button type="button" class="tile" style="padding:5px 9px;font-size:10px;" data-url="https://gameradiodb.com/privacy" data-title="Privacy Policy — GameRadioDB &amp; Hart Avenue">Privacy Policy</button>
           <button type="button" class="tile" style="padding:5px 9px;font-size:10px;" data-url="https://gameradiodb.com/terms" data-title="Terms of Use — GameRadioDB &amp; Hart Avenue">Terms</button>
         </div>
@@ -457,7 +457,7 @@
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.2.5</span>
+          <span class="status-badge" id="versionBadge">v0.2.6</span>
         </div>
       </div>
       <div class="card">
@@ -495,14 +495,34 @@
       <div class="bottom-dock">
         <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
         <div class="bottom-dock-buttons">
-          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
-          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
-          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">Liked Music</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">Liked Music</button>
           <button type="button" class="tile dock-btn" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="border-color:var(--accent);color:var(--accent);">☕ Support Me</button>
         </div>
       </div>
     </section>
   </main>
   <script src="app.js"></script>
+
+  <div id="questionsModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(7,4,18,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="width:100%;max-width:440px;margin:0;padding:18px 20px;border:1px solid var(--accent);box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:13px;color:var(--accent);">ASK A QUESTION — HART AVENUE</h2>
+        <button type="button" id="closeQuestionsBtn" style="background:none;border:none;color:var(--muted);font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin:0 0 12px 0;">
+        Have a question, station request, or bug report? Send it directly to <strong style="color:var(--text);">browser@gameradiodb.com</strong>.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input type="text" id="qSubject" placeholder="Subject (e.g., Station request or feedback)" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(11,7,25,0.9);color:var(--text);font-family:inherit;font-size:12px;" />
+        <textarea id="qBody" rows="4" placeholder="Type your question here..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(11,7,25,0.9);color:var(--text);font-family:inherit;font-size:12px;resize:vertical;"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" id="copyEmailBtn" class="tile" style="padding:7px 11px;font-size:11px;">📋 Copy browser@gameradiodb.com</button>
+          <a id="sendMailtoBtn" href="mailto:browser@gameradiodb.com?subject=Hart%20Avenue%20Question" class="tile" style="padding:7px 14px;font-size:11px;font-weight:700;border-color:var(--accent);color:var(--accent);text-decoration:none;">✉ Send Question</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

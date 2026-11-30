@@ -231,26 +231,7 @@
   restartTimer();
 })();
 
-(function initExternalDockAndChips() {
-  const invoke = window.__TAURI__?.core?.invoke || window.__TAURI__?.tauri?.invoke;
-  document.querySelectorAll('.dock-btn[data-external="true"]').forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = btn.dataset.url;
-      const title = btn.dataset.title || "YouTube Music";
-      if (!url) return;
-      if (!invoke) { window.open(url, "_blank", "noopener"); return; }
-      try {
-        await invoke("open_external_url", { url });
-        const statusEl = document.querySelector(".status-text, #statusText");
-        if (statusEl) statusEl.textContent = `Opened ${title} in default system browser.`;
-      } catch (err) {
-        console.error("External launch failed:", err);
-      }
-    });
-  });
-
+(function initTunerChipsAndQuestions() {
   document.querySelectorAll(".tuner-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const input = document.querySelector('aside input[type="search"], aside input[type="text"], #tunerSearch, #miniSearch');
@@ -261,4 +242,49 @@
       }
     });
   });
+
+  const modal = document.getElementById("questionsModal");
+  const openBtn = document.getElementById("openQuestionsBtn");
+  const closeBtn = document.getElementById("closeQuestionsBtn");
+  const subjInput = document.getElementById("qSubject");
+  const bodyInput = document.getElementById("qBody");
+  const sendLink = document.getElementById("sendMailtoBtn");
+  const copyBtn = document.getElementById("copyEmailBtn");
+
+  function updateMailto() {
+    if (!sendLink) return;
+    const s = encodeURIComponent((subjInput && subjInput.value.trim()) || "Hart Avenue Question");
+    const b = encodeURIComponent((bodyInput && bodyInput.value.trim()) || "");
+    sendLink.href = `mailto:browser@gameradiodb.com?subject=${s}&body=${b}`;
+  }
+
+  if (openBtn && modal) {
+    openBtn.addEventListener("click", () => {
+      modal.style.display = "flex";
+      updateMailto();
+      if (subjInput) subjInput.focus();
+    });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", () => { modal.style.display = "none"; });
+  }
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    });
+  }
+  if (subjInput) subjInput.addEventListener("input", updateMailto);
+  if (bodyInput) bodyInput.addEventListener("input", updateMailto);
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("browser@gameradiodb.com");
+        copyBtn.textContent = "✓ Copied browser@gameradiodb.com";
+        setTimeout(() => { copyBtn.textContent = "📋 Copy browser@gameradiodb.com"; }, 2200);
+      } catch (_) {
+        copyBtn.textContent = "browser@gameradiodb.com";
+      }
+    });
+  }
 })();

@@ -28,8 +28,14 @@ fn validate_url(input: String) -> Result<String, String> {
 
 #[tauri::command]
 fn open_hardened_tab(app: AppHandle, input: String, title: Option<String>) -> Result<String, String> {
-    let safe_url = security::sanitize_navigation_target(&input)?;
-    let parsed = Url::parse(&safe_url).map_err(|e| format!("Invalid URL: {e}"))?;
+    let trimmed = input.trim();
+    let (safe_url, webview_url) = if trimmed.starts_with("player.html") {
+        (trimmed.to_string(), WebviewUrl::App(trimmed.into()))
+    } else {
+        let s = security::sanitize_navigation_target(trimmed)?;
+        let parsed = Url::parse(&s).map_err(|e| format!("Invalid URL: {e}"))?;
+        (s, WebviewUrl::External(parsed))
+    };
     let id = TAB_COUNTER.fetch_add(1, Ordering::SeqCst);
     let label = format!("hart-tab-{id}");
     let win_title = title.unwrap_or_else(|| format!("Hart Avenue — {safe_url}"));
@@ -39,7 +45,7 @@ fn open_hardened_tab(app: AppHandle, input: String, title: Option<String>) -> Re
         return Ok(safe_url);
     }
 
-    WebviewWindowBuilder::new(&app, label, WebviewUrl::External(parsed))
+    WebviewWindowBuilder::new(&app, label, webview_url)
         .title(win_title)
         .user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
         .inner_size(1240.0, 820.0)

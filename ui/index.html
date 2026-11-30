@@ -255,6 +255,60 @@
       font-size: 11px;
     }
     .search-item:hover { border-color: var(--accent); background: var(--accent); color: #05080f; }
+    .deck-viewport {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      padding: 18px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .bottom-dock {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .bottom-dock-buttons {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .dock-btn:hover {
+      border-color: var(--accent);
+      background: rgba(20, 12, 46, 0.9);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body>
@@ -299,7 +353,7 @@
     <section class="deck-viewport">
       <div id="statusBar" class="status-bar">
         <span id="statusText">Ready — Every launched tab runs in an OS-sandboxed HTTPS-only WebView.</span>
-        <span style="color:var(--muted);">v0.1.9</span>
+        <span style="color:var(--muted);">v0.2.0</span>
       </div>
       <div class="card">
         <strong style="color:var(--accent);font-size:15px;">HART AVENUE — PRIVACY-HARDENED COMPANION BROWSER FOR GAMERADIODB.COM</strong>
@@ -333,18 +387,12 @@
           <span>Verify SHA-256 signatures and download Linux &amp; Windows releases.</span>
         </button>
       </div>
-      <div class="card" style="margin-top:auto;margin-bottom:0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div class="bottom-dock">
         <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
-        <div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap;">
-          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">
-            <strong style="margin:0;font-size:12px;">Mix I</strong>
-          </button>
-          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">
-            <strong style="margin:0;font-size:12px;">Mix II</strong>
-          </button>
-          <button type="button" class="tile" style="display:inline-flex;align-items:center;width:auto;padding:7px 14px;border-radius:7px;white-space:nowrap;" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">
-            <strong style="margin:0;font-size:12px;">Liked Music</strong>
-          </button>
+        <div class="bottom-dock-buttons">
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">Liked Music</button>
         </div>
       </div>
     </section>

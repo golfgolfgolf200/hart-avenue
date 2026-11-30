@@ -407,7 +407,10 @@
       <h2>Mini FM Tuner — Live Search</h2>
       <div class="card">
         <input id="dbSearch" type="text" placeholder="Search 293+ stations, DJs, or tracks..." style="width:100%;margin-bottom:8px;" />
-        <div id="dbResults" style="color:var(--muted);">Type to query GameRadioDB.com over HTTPS...</div>
+        <div id="dbResults" style="color:var(--muted);">Try: <button type="button" class="tuner-chip" data-q="Flash FM" style="background:none;border:none;color:var(--accent);font:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:0;">Flash FM</button>,
+        <button type="button" class="tuner-chip" data-q="Radio Los Santos" style="background:none;border:none;color:var(--accent);font:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:0;">Radio Los Santos</button>,
+        <button type="button" class="tuner-chip" data-q="Galaxy News Radio" style="background:none;border:none;color:var(--accent);font:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:0;">Galaxy News Radio</button>,
+        <button type="button" class="tuner-chip" data-q="Jet Set Radio" style="background:none;border:none;color:var(--accent);font:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:0;">Jet Set Radio</button></div>
       </div>
       <h2>Companion Actions</h2>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
@@ -445,9 +448,8 @@
             <button type="button" class="scenic-btn" data-scene="5" title="6 · Afternoon Beach">6</button>
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
-            <button type="button" class="scenic-btn tile" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" title="Support Josh Industries">☕</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.2.3</span>
+          <span class="status-badge" id="versionBadge">v0.2.4</span>
         </div>
       </div>
       <div class="card">
@@ -485,9 +487,10 @@
       <div class="bottom-dock">
         <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
         <div class="bottom-dock-buttons">
-          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
-          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
-          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">Liked Music</button>
+          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
+          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
+          <button type="button" class="dock-btn" data-external="true" data-url="https://music.youtube.com/playlist?list=LM" data-title="Josh's Favorites — Liked Music">Liked Music</button>
+          <button type="button" class="tile dock-btn" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="border-color:var(--accent);color:var(--accent);">☕ Support</button>
         </div>
       </div>
     </section>

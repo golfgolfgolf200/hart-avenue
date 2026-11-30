@@ -66,6 +66,23 @@ fn get_security_posture() -> SecurityPosture {
     }
 }
 
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://music.youtube.com/") {
+        return Err("Only YouTube Music HTTPS URLs are permitted for external launch.".into());
+    }
+    #[cfg(target_os = "linux")]
+    let status = std::process::Command::new("xdg-open").arg(&url).status();
+    #[cfg(target_os = "macos")]
+    let status = std::process::Command::new("open").arg(&url).status();
+    #[cfg(target_os = "windows")]
+    let status = std::process::Command::new("cmd").args(["/C", "start", "", &url]).status();
+
+    status.map_err(|e| e.to_string()).and_then(|s| {
+        if s.success() { Ok(()) } else { Err("Failed to launch system browser".into()) }
+    })
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
     {
@@ -80,8 +97,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             validate_url,
             open_hardened_tab,
-            get_security_posture
-        ])
+            get_security_posture, open_external_url])
         .run(tauri::generate_context!())
         .expect("error while running Hart Avenue");
 }

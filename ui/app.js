@@ -231,29 +231,7 @@
   restartTimer();
 })();
 
-(function initDockAndTunerChips() {
-  const invoke = window.__TAURI__?.core?.invoke || window.__TAURI__?.tauri?.invoke;
-  document.querySelectorAll('.dock-btn[data-external="true"]').forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = btn.dataset.url;
-      const title = btn.dataset.title || "YouTube Music";
-      if (!url) return;
-      if (invoke) {
-        try {
-          await invoke("open_external_url", { url });
-          const statusEl = document.querySelector(".status-text, #statusText");
-          if (statusEl) statusEl.textContent = `Opened ${title} in default system browser.`;
-          return;
-        } catch (err) {
-          console.error("open_external_url failed:", err);
-        }
-      }
-      window.open(url, "_blank", "noopener");
-    });
-  });
-
+(function initTunerChips() {
   document.querySelectorAll(".tuner-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const input = document.querySelector('aside input[type="search"], aside input[type="text"], #tunerSearch, #miniSearch');

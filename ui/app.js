@@ -182,15 +182,15 @@
 
   function syncPauseUI() {
     if (!pauseBtn) return;
-    pauseBtn.textContent = paused ? "▶" : "⏸";
+    pauseBtn.textContent = paused ? "▶ Resume" : "⏸ Pause";
     pauseBtn.classList.toggle("active", paused);
-    pauseBtn.title = paused ? "Paused indefinitely (Click to resume 45s cycle)" : "Pause indefinitely on current scene";
+    pauseBtn.title = paused ? "Paused indefinitely (Click to resume 75s cycle)" : "Pause indefinitely on current scene";
   }
 
   function restartTimer() {
     if (timer) clearInterval(timer);
     if (!paused) {
-      timer = setInterval(() => showScene(current + 1), 45000);
+      timer = setInterval(() => showScene(current + 1), 75000);
     }
   }
 

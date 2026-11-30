@@ -309,6 +309,72 @@
       color: var(--accent);
       transform: translateY(-1px);
     }
+    .wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 1.4s ease-in-out;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .deck-viewport > *:not(.wallpaper-layer):not(.zen-restore-pill) {
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .deck-viewport.zen-mode > *:not(.wallpaper-layer):not(.zen-restore-pill) {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+    .zen-restore-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(11, 7, 25, 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .deck-viewport.zen-mode .zen-restore-pill {
+      display: inline-flex;
+    }
+    .scenic-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(11, 7, 25, 0.82);
+    }
+    .scenic-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .scenic-btn:hover, .scenic-btn.active {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -363,10 +429,26 @@
         </div>
       </div>
     </aside>
-    <section class="deck-viewport">
+    <section class="deck-viewport" id="deckViewport">
+      <div class="wallpaper-layer" id="wallA" style="background-image:url('assets/synth-beach.webp');opacity:1;"></div>
+      <div class="wallpaper-layer" id="wallB" style="opacity:0;"></div>
+      <button type="button" class="zen-restore-pill" id="zenRestoreBtn" title="Restore cards (or press H)">👁 Show Cards</button>
       <div id="statusBar" class="status-bar">
         <span id="statusText">Ready — Every launched tab runs in an OS-sandboxed HTTPS-only WebView.</span>
-        <span style="color:var(--muted);">v0.2.0</span>
+        <div id="scenicBar" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="scenic-bar" title="75s Ocean Drive Time-of-Day Slideshow">
+            <button type="button" class="scenic-btn active" data-scene="0" title="1 · Original Sunset">1</button>
+            <button type="button" class="scenic-btn" data-scene="1" title="2 · Deep Night">2</button>
+            <button type="button" class="scenic-btn" data-scene="2" title="3 · Midnight Rain">3</button>
+            <button type="button" class="scenic-btn" data-scene="3" title="4 · Golden Morning">4</button>
+            <button type="button" class="scenic-btn" data-scene="4" title="5 · Vibrant Dusk">5</button>
+            <button type="button" class="scenic-btn" data-scene="5" title="6 · Afternoon Beach">6</button>
+            <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
+            <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
+          </div>
+          <button type="button" class="tile" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--border);background:var(--panel);cursor:pointer;white-space:nowrap;">☕ Support</button>
+          <span class="status-badge" id="versionBadge">v0.2.2</span>
+        </div>
       </div>
       <div class="card">
         <strong style="color:var(--accent);font-size:15px;">HART AVENUE — PRIVACY-HARDENED COMPANION BROWSER FOR GAMERADIODB.COM</strong>

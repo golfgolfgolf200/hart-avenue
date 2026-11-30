@@ -41,6 +41,7 @@ fn open_hardened_tab(app: AppHandle, input: String, title: Option<String>) -> Re
 
     WebviewWindowBuilder::new(&app, label, WebviewUrl::External(parsed))
         .title(win_title)
+        .user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
         .inner_size(1240.0, 820.0)
         .center()
         .disable_drag_drop_handler()
@@ -66,6 +67,12 @@ fn get_security_posture() -> SecurityPosture {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    {
+        if std::env::var("WEBKIT_DISABLE_COMPOSITING_MODE").is_err() {
+            std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
+        }
+    }
     security::apply_process_hardening();
 
     tauri::Builder::default()

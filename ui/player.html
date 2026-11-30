@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Hart Avenue — YouTube Deck</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0719;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #130d2b;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px;
+    }
+    .pills { display: flex; gap: 6px; }
+    button {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.active, button:hover {
+      background: #38bdf8;
+      color: #090616;
+    }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span id="deckTitle">JOSH'S FAVORITES — YOUTUBE DECK</span>
+    <div class="pills">
+      <button type="button" data-list="PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-label="Josh's Favorites — Playlist I">Mix I</button>
+      <button type="button" data-list="PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-label="Josh's Favorites — Playlist II">Mix II</button>
+      <button type="button" data-list="LM" data-label="Josh's Favorites — Liked Music">Liked Music</button>
+    </div>
+  </header>
+  <iframe
+    id="ytFrame"
+    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const frame = document.getElementById("ytFrame");
+    const titleEl = document.getElementById("deckTitle");
+    const btns = Array.from(document.querySelectorAll("button[data-list]"));
+
+    function loadList(listId, label) {
+      titleEl.textContent = label || "JOSH'S FAVORITES — YOUTUBE DECK";
+      btns.forEach((b) => b.classList.toggle("active", b.dataset.list === listId));
+      frame.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0`;
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => loadList(btn.dataset.list, btn.dataset.label));
+    });
+
+    const initialList = params.get("list") || "PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v";
+    const match = btns.find((b) => b.dataset.list === initialList);
+    loadList(initialList, match ? match.dataset.label : "Josh's Favorites — Playlist I");
+  </script>
+</body>
+</html>

@@ -72,11 +72,11 @@ fn open_external_url(url: String) -> Result<(), String> {
         return Err("Only YouTube Music HTTPS URLs are permitted for external launch.".into());
     }
     #[cfg(target_os = "linux")]
-    let status = std::process::Command::new("xdg-open").arg(&url).status();
+    let status = std::process::Command::new("xdg-open").arg(&url).spawn().map(|_| std::process::ExitStatus::default());
     #[cfg(target_os = "macos")]
-    let status = std::process::Command::new("open").arg(&url).status();
+    let status = std::process::Command::new("open").arg(&url).spawn().map(|_| std::process::ExitStatus::default());
     #[cfg(target_os = "windows")]
-    let status = std::process::Command::new("cmd").args(["/C", "start", "", &url]).status();
+    let status = std::process::Command::new("cmd").args(["/C", "start", "", &url]).spawn().map(|_| std::process::ExitStatus::default());
 
     status.map_err(|e| e.to_string()).and_then(|s| {
         if s.success() { Ok(()) } else { Err("Failed to launch system browser".into()) }

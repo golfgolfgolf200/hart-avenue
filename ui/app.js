@@ -239,7 +239,8 @@
       e.stopPropagation();
       const url = btn.dataset.url;
       const title = btn.dataset.title || "YouTube Music";
-      if (!url || !invoke) return;
+      if (!url) return;
+      if (!invoke) { window.open(url, "_blank", "noopener"); return; }
       try {
         await invoke("open_external_url", { url });
         const statusEl = document.querySelector(".status-text, #statusText");

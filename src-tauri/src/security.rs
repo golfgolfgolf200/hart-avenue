@@ -65,6 +65,13 @@ pub fn apply_process_hardening() {
 
     #[cfg(target_os = "linux")]
     {
-        std::env::set_var("WEBKIT_FORCE_SANDBOX", "1");
+        let userns_restricted = std::fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+            .map(|v| v.trim() == "1")
+            .unwrap_or(false);
+        if userns_restricted {
+            std::env::set_var("WEBKIT_DISABLE_SANDBOX", "1");
+        } else {
+            std::env::set_var("WEBKIT_FORCE_SANDBOX", "1");
+        }
     }
 }

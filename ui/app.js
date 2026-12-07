@@ -190,7 +190,7 @@
   function restartTimer() {
     if (timer) clearInterval(timer);
     if (!paused) {
-      timer = setInterval(() => showScene(current + 1), 60000);
+      timer = setInterval(() => showScene(current + 1), 116000);
     }
   }
 
@@ -242,4 +242,357 @@
       }
     });
   });
+})();
+
+
+(function initPrivateSpacesLoginFlow() {
+  const invoke =
+    (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
+    (window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.invoke);
+  if (!invoke) return;
+
+  const loginBtn = document.getElementById("openSpaceLoginBtn");
+  const modal = document.getElementById("spaceLoginModal");
+  const closeModalBtn = document.getElementById("closeSpaceModalBtn");
+  const modalFeedback = document.getElementById("modalFeedback");
+  const statusText = document.getElementById("statusText");
+  let currentSnapshot = null;
+  let selectedCell = "B3";
+
+  function setStatus(msg, isError) {
+    if (!statusText) return;
+    statusText.textContent = msg;
+    statusText.style.color = isError ? "#fb7185" : "var(--accent)";
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function refreshSpacesList() {
+    try {
+      const spaces = await invoke("list_private_spaces");
+      const sel = document.getElementById("existingSpacesSelect");
+      sel.innerHTML = "";
+      if (!spaces.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No saved spaces yet — create one below";
+        sel.appendChild(opt);
+        return;
+      }
+      for (const s of spaces) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} (v${s.vault_version})`;
+        sel.appendChild(opt);
+      }
+    } catch (_) {}
+  }
+
+
+
+
+  function toggleSpaceModal(show) {
+    const el = document.getElementById("spaceLoginModal");
+    if (!el) return;
+    if (show) {
+      el.style.display = "flex";
+      el.classList.add("open");
+    } else {
+      el.classList.remove("open");
+      el.style.display = "none";
+    }
+  }
+
+  function enterLoggedInState(snap) {
+    currentSnapshot = snap;
+    if (!snap || !snap.meta) {
+      document.body.classList.remove("space-unlocked");
+      loginBtn.textContent = "🔐 Private Spaces Login";
+      document.querySelectorAll(".ws-tab").forEach((t, idx) => t.classList.toggle("active", idx === 0));
+      document.querySelectorAll(".ws-subview").forEach((v, idx) => v.classList.toggle("active", idx === 0));
+      return;
+    }
+    document.body.classList.add("space-unlocked");
+    loginBtn.textContent = `🔓 Space: ${snap.meta.name}`;
+    toggleSpaceModal(false);
+
+    const doc = (snap.write_docs || [])[0];
+    if (doc) {
+      if (document.getElementById("writeDocTitle")) document.getElementById("writeDocTitle").value = doc.title;
+      if (document.getElementById("writeEditor")) document.getElementById("writeEditor").innerHTML = doc.content_html;
+    }
+    const sheet = (snap.grid_sheets || [])[0];
+    if (sheet) {
+      if (document.getElementById("gridTitleInput")) document.getElementById("gridTitleInput").value = sheet.title;
+      renderGrid(sheet.cells || {});
+    } else {
+      renderGrid({});
+    }
+    if (document.getElementById("gamerActiveGame")) document.getElementById("gamerActiveGame").value = snap.gamer?.active_game || "";
+    if (document.getElementById("gamerNotes")) document.getElementById("gamerNotes").value = snap.gamer?.walkthrough_notes || "";
+    if (document.getElementById("focusDomainsInput")) document.getElementById("focusDomainsInput").value = (snap.blocked_domains || []).join(", ");
+    if (document.getElementById("avContactsList")) document.getElementById("avContactsList").innerHTML = (snap.trusted_addresses || [])
+      .map((c) => `<div><b>${escapeHtml(c.label)}</b>: <code>${escapeHtml(c.address)}</code></div>`)
+      .join("");
+    renderVaultLogins(snap.logins_redacted || []);
+  }
+
+  function renderVaultLogins(logins) {
+    const list = document.getElementById("vaultLoginsList");
+    list.innerHTML = "";
+    for (const item of logins) {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.style.marginBottom = "8px";
+      div.innerHTML = `
+        <strong style="color:var(--accent);">${escapeHtml(item.title)} (${escapeHtml(item.domain)})</strong>
+        <div style="font-size:11px;color:var(--muted);margin:3px 0 6px;">User: ${escapeHtml(item.username)}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="fill-btn" style="font-size:11px;padding:4px 8px;">⚡ Fill Tab</button>
+          <button type="button" class="copy-btn" style="font-size:11px;padding:4px 8px;">📋 Copy (20s)</button>
+          ${item.has_totp ? '<button type="button" class="totp-btn" style="font-size:11px;padding:4px 8px;">🔢 2FA</button>' : ""}
+        </div>
+        <div class="totp-out" style="font-size:11px;color:#4ade80;margin-top:4px;"></div>
+      `;
+      div.querySelector(".fill-btn").onclick = async () => {
+        try {
+          await invoke("fill_active_webview_credential", { loginId: item.id, targetDomain: item.domain });
+          setStatus(`Filled credential for ${item.domain}`, false);
+        } catch (e) { setStatus(String(e), true); }
+      };
+      div.querySelector(".copy-btn").onclick = async () => {
+        try {
+          const [, pass] = await invoke("reveal_login_secret", { loginId: item.id });
+          await navigator.clipboard.writeText(pass);
+          setStatus("Password copied — auto-clearing clipboard in 20s.", false);
+          setTimeout(() => navigator.clipboard.writeText("").catch(() => {}), 20000);
+        } catch (e) { setStatus(String(e), true); }
+      };
+      const totpBtn = div.querySelector(".totp-btn");
+      if (totpBtn) {
+        totpBtn.onclick = async () => {
+          try {
+            const [, , totp] = await invoke("reveal_login_secret", { loginId: item.id });
+            if (totp) {
+              await navigator.clipboard.writeText(totp[0]);
+              div.querySelector(".totp-out").textContent = `2FA: ${totp[0]} (${totp[1]}s left — copied!)`;
+            }
+          } catch (e) { setStatus(String(e), true); }
+        };
+      }
+      list.appendChild(div);
+    }
+  }
+
+  const COLS = ["A", "B", "C", "D", "E", "F", "G"];
+  const ROWS = 10;
+  function renderGrid(cells) {
+    const table = document.getElementById("hartGridTable");
+    if (!table) return;
+    let html = "<thead><tr><th>#</th>" + COLS.map((c) => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+    for (let r = 1; r <= ROWS; r++) {
+      html += `<tr><th>${r}</th>`;
+      for (const c of COLS) {
+        const coord = `${c}${r}`;
+        html += `<td class="${coord === selectedCell ? "selected" : ""}" data-coord="${coord}">${escapeHtml(cells[coord] ?? "")}</td>`;
+      }
+      html += "</tr>";
+    }
+    table.innerHTML = html + "</tbody>";
+    document.getElementById("formulaBarInput").value = cells[selectedCell] ?? "";
+    table.querySelectorAll("td").forEach((td) => {
+      td.onclick = () => { selectedCell = td.dataset.coord; renderGrid(cells); };
+    });
+  }
+
+  loginBtn.onclick = async () => {
+    await refreshSpacesList();
+    modalFeedback.textContent = "";
+    toggleSpaceModal(true);
+  };
+  closeModalBtn.onclick = () => toggleSpaceModal(false);
+
+  document.getElementById("unlockSpaceBtn").onclick = async () => {
+    try {
+      const snap = await invoke("unlock_private_space", {
+        spaceId: document.getElementById("existingSpacesSelect").value,
+        masterPassword: document.getElementById("unlockPassword").value,
+        secretKey: document.getElementById("unlockSecretKey").value,
+      });
+      document.getElementById("unlockPassword").value = "";
+      enterLoggedInState(snap);
+      setStatus(`Private Space '${snap.meta.name}' unlocked.`, false);
+    } catch (e) { modalFeedback.textContent = String(e); }
+  };
+
+  document.getElementById("createSpaceBtn").onclick = async () => {
+    try {
+      const res = await invoke("create_private_space", {
+        name: document.getElementById("newSpaceName").value,
+        masterPassword: document.getElementById("newSpacePassword").value,
+        themeScene: "assets/synth-beach.webp",
+        defaultStationQuery: "Flash FM",
+        ephemeralBurner: document.getElementById("burnerCheck").checked,
+      });
+      let snap = await invoke("get_unlocked_snapshot").catch(() => null);
+      if (!snap || !snap.meta) {
+        snap = { meta: res.space, logins_redacted: [], write_docs: [], grid_sheets: [], trusted_addresses: [], blocked_domains: [] };
+      }
+      enterLoggedInState(snap);
+      setStatus(`SAVE SECRET KEY: ${res.secret_key_once}`, false);
+    } catch (e) { modalFeedback.textContent = String(e); }
+  };
+
+  document.getElementById("lockSpaceBtn").onclick = async () => {
+    await invoke("panic_lock_space");
+    document.getElementById("vaultDrawer").classList.remove("open");
+    enterLoggedInState(null);
+    setStatus("Private Space locked & memory zeroized. Returned to Guest HUD.", false);
+  };
+
+  document.querySelectorAll(".ws-tab[data-ws]").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".ws-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".ws-subview").forEach((v) => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.ws).classList.add("active");
+    };
+  });
+
+  document.getElementById("openVaultDrawerBtn").onclick = () => document.getElementById("vaultDrawer").classList.toggle("open");
+  document.getElementById("closeVaultDrawerBtn").onclick = () => document.getElementById("vaultDrawer").classList.remove("open");
+
+  document.getElementById("vSaveBtn").onclick = async () => {
+    try {
+      const snap = await invoke("upsert_vault_login", {
+        id: null,
+        title: document.getElementById("vTitle").value,
+        domain: document.getElementById("vDomain").value,
+        username: document.getElementById("vUser").value,
+        password: document.getElementById("vPass").value,
+        totpSecret: document.getElementById("vTotp").value,
+        notes: "",
+      });
+      document.getElementById("vPass").value = "";
+      enterLoggedInState(snap);
+      setStatus("Login encrypted into Private Space Vault.", false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("saveWriteBtn").onclick = async () => {
+    try {
+      const ed = document.getElementById("writeEditor");
+      enterLoggedInState(await invoke("save_write_document", {
+        doc: {
+          id: "doc-welcome",
+          title: document.getElementById("writeDocTitle").value,
+          content_html: ed.innerHTML,
+          content_markdown: ed.innerText,
+          updated_at: Math.floor(Date.now() / 1000),
+        },
+      }));
+      setStatus("Hart Write document encrypted & saved.", false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("saveGridBtn").onclick = async () => {
+    try {
+      const cells = (currentSnapshot?.grid_sheets?.[0]?.cells) || {};
+      cells[selectedCell] = document.getElementById("formulaBarInput").value;
+      enterLoggedInState(await invoke("save_grid_sheet", {
+        sheet: {
+          id: "sheet-main",
+          title: document.getElementById("gridTitleInput").value,
+          cells,
+          updated_at: Math.floor(Date.now() / 1000),
+        },
+      }));
+      setStatus("Hart Grid spreadsheet encrypted & saved.", false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("brainSearchBtn").onclick = async () => {
+    try {
+      const hits = await invoke("semantic_search_space", { query: document.getElementById("brainQueryInput").value, limit: 6 });
+      document.getElementById("brainResults").innerHTML = hits.length
+        ? hits.map((h) => `<div class="card"><b>[${escapeHtml(h.kind)}] ${escapeHtml(h.title)}</b><div style="font-size:11px;color:var(--muted);">${escapeHtml(h.snippet)}</div></div>`).join("")
+        : "<div style='color:var(--muted);font-size:12px;'>No matching encrypted records found.</div>";
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("avInspectBtn").onclick = async () => {
+    try {
+      const res = await invoke("inspect_evm_address_cmd", { address: document.getElementById("avInspectInput").value });
+      document.getElementById("avResultBox").innerHTML = res.valid_evm
+        ? `Fingerprint: <span class="av-blocks">${res.visual_blocks.map((c) => `<span class="av-block" style="background:${c}"></span>`).join("")}</span> <b>[${res.risk_level}]</b> — <code>${escapeHtml(res.prefix_4)}...${escapeHtml(res.suffix_4)}</code>`
+        : `<span style="color:#fb7185;">Invalid EVM address.</span>`;
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("avAddContactBtn").onclick = async () => {
+    try {
+      enterLoggedInState(await invoke("add_trusted_evm_address", {
+        label: document.getElementById("avLabelInput").value,
+        address: document.getElementById("avAddrInput").value,
+        chain: "EVM",
+      }));
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("saveGamerBtn").onclick = async () => {
+    try {
+      const blocked = document.getElementById("focusDomainsInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+      enterLoggedInState(await invoke("save_gamer_and_focus", {
+        gamer: {
+          active_game: document.getElementById("gamerActiveGame").value,
+          walkthrough_notes: document.getElementById("gamerNotes").value,
+          keybinds_json: "[]",
+          stations_discovered: 1,
+          focus_minutes_completed: 0,
+        },
+        blockedDomains: blocked,
+      }));
+      setStatus("Gamer pinboard & Focus blocklist saved.", false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("exportCapsuleBtn").onclick = async () => {
+    try {
+      const p = await invoke("export_hartvault_capsule", { outputPath: "" });
+      setStatus(`Exported encrypted backup capsule: ${p}`, false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  document.getElementById("syncNowBtn").onclick = async () => {
+    try {
+      const ver = await invoke("configure_and_push_cloud_sync", {
+        enabled: true,
+        syncEndpoint: "https://sync.hartavenuebrowser.tech",
+        syncAccountId: document.getElementById("syncAccountInput").value,
+      });
+      setStatus(`Blind encrypted vault synced (etag v${ver}).`, false);
+    } catch (e) { setStatus(String(e), true); }
+  };
+
+  
+
+
+  invoke("get_unlocked_snapshot").then(enterLoggedInState).catch(() => {});
+
+  // Toggle body.scene-beach exclusively when beach-hart-avenue.webp is active
+  function syncBeachContrastClass() {
+    const bg = document.getElementById("bgLayer") || document.body;
+    const styleAttr = (bg.getAttribute("style") || "") + " " + getComputedStyle(bg).backgroundImage;
+    const isBeach = styleAttr.includes("beach-hart-avenue");
+    document.body.classList.toggle("scene-beach", isBeach);
+  }
+  syncBeachContrastClass();
+  const bgTarget = document.getElementById("bgLayer") || document.body;
+  new MutationObserver(syncBeachContrastClass).observe(bgTarget, { attributes: true, attributeFilter: ["style", "class"] });
 })();

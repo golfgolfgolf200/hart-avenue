@@ -1,7 +1,5 @@
-# Privacy Policy — Hart Avenue
+# Privacy Policy — Hart Avenue Private Spaces
 
-**Effective Date:** November 29, 2026
-
-1. **Zero Telemetry & Zero User Tracking:** Hart Avenue does not collect, log, sell, or transmit browsing history, keystrokes, search queries, IP addresses, or device identifiers.
-2. **Direct Companion Queries:** When you search the GameRadioDB Mini FM Tuner sidebar, your query is sent directly over HTTPS to `https://gameradiodb.com/api/search` with no tracking cookies or personal identifiers attached.
-3. **Third-Party Websites:** When you navigate to external websites or streaming services, those sites are governed by their own privacy policies. Hart Avenue enforces HTTPS-Only upgrades and WebRTC IP leak protections by default.
+1. **Zero-Knowledge Local Default:** All Private Spaces, passwords, TOTP 2FA secrets, Hart Write documents, Hart Grid spreadsheets, and Anti-Venom address books are encrypted locally on your device using **Argon2id + HKDF-SHA256 + XChaCha20-Poly1305** before touching disk.
+2. **Zero Telemetry:** Hart Avenue transmits zero analytics, crash reports, browsing history, or keystrokes.
+3. **Optional $1/Month Blind Cloud Sync:** When enabled by the user, the client transmits only authenticated ciphertext blobs (`vault.enc`). Master Passwords and Secret Keys never leave the client device; our sync nodes cannot decrypt or inspect user vaults.

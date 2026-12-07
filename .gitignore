@@ -1,16 +1,7 @@
-# Rust / Tauri build artifacts
 /target
-/src-tauri/target
-/src-tauri/gen/schemas
-
-# Environment & secrets
-.env
-.env.*
-*.pem
-*.key
-
-# OS / Editor files
+src-tauri/target
+node_modules
+dist
+*.hartvault
+*.enc
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/

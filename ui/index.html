@@ -375,6 +375,138 @@
       color: var(--accent);
       background: rgba(255, 255, 255, 0.12);
     }
+  
+    /* Minimal additions for Private Spaces Login Modal & Logged-In View */
+    .login-trigger-btn {
+      border-color: var(--accent2);
+      background: rgba(244, 114, 182, 0.14);
+      color: var(--accent2);
+      font-size: 11px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+    .login-trigger-btn:hover {
+      background: var(--accent2);
+      color: #05080f;
+    }
+    .space-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .space-modal-backdrop.open { display: flex; }
+    .space-modal {
+      width: 440px;
+      max-width: 94vw;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .space-modal input, .space-modal select {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .logged-in-ribbon {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+    }
+    body.space-unlocked .logged-in-ribbon { display: flex; }
+    .workspace-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ws-tab {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--muted);
+    }
+    .ws-tab.active, .ws-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.14);
+    }
+    .ws-subview { display: none; flex-direction: column; gap: 10px; }
+    .ws-subview.active { display: flex; }
+    .upgrade-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent2);
+      background: linear-gradient(90deg, rgba(244, 114, 182, 0.14), rgba(34, 211, 238, 0.12));
+    }
+    body.space-unlocked .upgrade-banner { display: flex; }
+    .write-editor {
+      min-height: 240px;
+      background: rgba(6, 9, 20, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      line-height: 1.6;
+      font-size: 13px;
+      overflow-y: auto;
+    }
+    table.hart-grid { border-collapse: collapse; width: 100%; font-size: 12px; background: rgba(6, 9, 20, 0.9); }
+    table.hart-grid th, table.hart-grid td { border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 6px; min-width: 78px; }
+    table.hart-grid th { color: var(--accent); background: rgba(15, 23, 42, 0.95); }
+    table.hart-grid td.selected { outline: 2px solid #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    .vault-drawer {
+      position: fixed;
+      top: 52px;
+      right: 0;
+      bottom: 0;
+      width: 370px;
+      max-width: 95vw;
+      background: rgba(8, 6, 22, 0.97);
+      border-left: 1px solid var(--accent);
+      padding: 14px;
+      overflow-y: auto;
+      transform: translateX(102%);
+      transition: transform 0.2s ease;
+      z-index: 45;
+    }
+    .vault-drawer.open { transform: translateX(0); }
+    .av-blocks { display: inline-flex; gap: 4px; vertical-align: middle; }
+    .av-block { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.3); }
+
+  
+    /* High-contrast glass ONLY on the bright daytime beach scene (Scene 6) */
+    body.scene-beach .upgrade-banner {
+      background: rgba(8, 6, 22, 0.88) !important;
+      border-color: var(--accent2) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    }
+    body.scene-beach .upgrade-banner div,
+    body.scene-beach .upgrade-banner strong {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    }
+    body.scene-beach .card,
+    body.scene-beach .logged-in-ribbon {
+      background: rgba(8, 6, 22, 0.86) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -383,9 +515,10 @@
 
   <header>
     <span class="brand-pill">HART AVENUE</span>
-    <span class="shield-pill">4-LAYER HARDENED</span>
+    <span class="shield-pill">POST-QUANTUM HARDENED</span>
     <input id="omnibox" type="text" placeholder="Enter URL (auto-upgraded to HTTPS) or search privately..." />
     <button id="goBtn" type="button">LAUNCH</button>
+    <button type="button" id="openSpaceLoginBtn" class="login-trigger-btn">🔐 Private Spaces Login</button>
     <div class="theme-pills" role="group" aria-label="HUD Skin Selector">
       <button type="button" class="theme-btn active" data-theme-choice="neon-synth">Neon Synth</button>
       <button type="button" class="theme-btn" data-theme-choice="pip-amber">Pip-Amber</button>
@@ -397,12 +530,12 @@
     <aside>
       <h2>Multi-Layer Security Matrix</h2>
       <div class="card">
-        <div><strong>L1 Network:</strong> HTTPS-Only + DoH Ready <span class="status-ok">[ON]</span></div>
+        <div><strong>L1 PQC TLS 1.3: X25519MLKEM768 [ON]</span></div>
         <div><strong>L1 WebRTC:</strong> IP Leak Guard <span class="status-ok">[LOCKED]</span></div>
         <div><strong>L2 Sandbox:</strong> Site Isolation + dFPI <span class="status-ok">[ON]</span></div>
         <div><strong>L2 Surface:</strong> USB/BT/Serial/MIDI <span class="status-ok">[BLOCKED]</span></div>
-        <div><strong>L3 IPC/CSP:</strong> Zero Host FS/Shell <span class="status-ok">[VERIFIED]</span></div>
-        <div><strong>L4 Telemetry:</strong> User Tracking <span class="status-ok">[ZERO]</span></div>
+        <div><strong>L3 PQC Vault: ML-KEM-1024/DSA-87 [ON]</span></div>
+        <div><strong>L4 Hash/Sign: SLH-DSA + BLAKE3 [ON]</span></div>
       </div>
       <h2>Mini FM Tuner — Live Search</h2>
       <div class="card">
@@ -457,13 +590,45 @@
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.2.19</span>
+          <span class="status-badge" id="versionBadge">v0.4.0-PQC</span>
         </div>
       </div>
+      <!-- Logged-In Private Space Navigation & Upgrade Bar (hidden until logged in) -->
+      <div class="logged-in-ribbon" id="loggedInRibbon">
+        <div class="workspace-tabs">
+          <button type="button" class="ws-tab active" data-ws="ws-home">🌐 GameRadioDB &amp; Space Home</button>
+          <button type="button" class="ws-tab" data-ws="ws-write">📝 Hart Write (Free)</button>
+          <button type="button" class="ws-tab" data-ws="ws-grid">📊 Hart Grid (Free)</button>
+          <button type="button" class="ws-tab" data-ws="ws-brain">🧠 Hart Brain AI (Free)</button>
+          <button type="button" class="ws-tab" data-ws="ws-antivenom">🛡️ Anti-Venom (Free)</button>
+          <button type="button" class="ws-tab" data-ws="ws-gamer">🎮 Gamer &amp; Focus (Free)</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="openVaultDrawerBtn" style="font-size:11px;padding:5px 9px;">🔑 Vault &amp; 2FA</button>
+          <button type="button" id="exportCapsuleBtn" style="font-size:11px;padding:5px 9px;">📦 Backup .hartvault</button>
+          <button type="button" id="lockSpaceBtn" style="font-size:11px;padding:5px 9px;border-color:#fb7185;color:#fecdd3;">🔒 Lock Space</button>
+        </div>
+      </div>
+
+      <div class="upgrade-banner" id="upgradeBanner">
+        <div>
+          <strong style="color:var(--accent2);font-size:12px;">✨ ALL LOCAL PRIVATE SPACE TOOLS UNLOCKED (FREE TIER)</strong>
+          <div style="color:var(--muted);font-size:11px;">Want encrypted multi-device sync across your Windows &amp; Linux rigs? Upgrade to Blind Cloud Sync ($1/mo) or grab a Lifetime Supporter License.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="syncAccountInput" type="text" placeholder="Sync Account ID (optional)" style="width:175px;font-size:11px;" />
+          <button type="button" id="syncNowBtn" style="font-size:11px;">☁️ Sync Now</button>
+          <button type="button" class="tile" data-url="https://hartavenuebrowser.tech/#upgrade" data-title="Upgrade Hart Avenue Cloud Sync ($1/mo)" style="padding:6px 11px;border-color:var(--accent2);">
+            <strong style="margin:0;font-size:11px;color:var(--accent2);">⚡ Upgrade ($1/mo)</strong>
+          </button>
+        </div>
+      </div>
+
+      <div id="ws-home" class="ws-subview active">
       <div class="card">
-        <strong style="color:var(--accent);font-size:15px;">HART AVENUE — PRIVACY-HARDENED COMPANION BROWSER FOR GAMERADIODB.COM</strong>
+        <strong style="color:var(--accent);font-size:15px;">HART AVENUE PQC — POST-QUANTUM ZERO-KNOWLEDGE BROWSER & VAULT (CNSA 2.0)</strong>
         <p style="color:var(--muted);margin:6px 0 0;">
-          Built on Rust + Tauri v2 OS-sandboxed WebViews with original 1980s Synth Beach HUD aesthetics. Zero copyrighted game assets bundled; 100% connected to GameRadioDB's live archive.
+          Hardened with NIST FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), FIPS 205 (SLH-DSA), XChaCha20-Poly1305, BLAKE3/SHA-384, and Hybrid PQC TLS 1.3 (X25519MLKEM768) inside OS-sandboxed WebViews.
         </p>
       </div>
       <div class="quick-grid">
@@ -489,20 +654,145 @@
         </button>
         <button type="button" class="tile" data-url="https://gameradiodb.com/browser" data-title="GameRadioDB — Hart Avenue Checksums & Updates">
           <strong>Checksums &amp; Updates</strong>
-          <span>Verify SHA-256 signatures and download Linux &amp; Windows releases.</span>
+          <span>Verify SHA-384 &amp; BLAKE3 digests + FIPS 205 SLH-DSA attestations.</span>
         </button>
       </div>
+      </div>
+
+      <!-- Unlocked Free Private Space Tools -->
+      <div id="ws-write" class="ws-subview">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;">Hart Write — Zero-Knowledge Document Processor (Free)</h2>
+            <span id="writeStats" style="color:var(--accent);font-size:11px;">0 words</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="writeDocTitle" type="text" value="Private Space Notes" />
+            <button type="button" id="saveWriteBtn">💾 Encrypt &amp; Save</button>
+            <button type="button" id="exportDocMdBtn">Export .md</button>
+            <button type="button" id="exportDocWordBtn">Export .doc</button>
+          </div>
+          <div id="writeEditor" class="write-editor" contenteditable="true"></div>
+        </div>
+      </div>
+
+      <div id="ws-grid" class="ws-subview">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;">Hart Grid — Encrypted Formula Spreadsheet (Free)</h2>
+            <span style="color:var(--accent);font-size:11px;">=SUM, =AVERAGE, =MIN, =MAX, =COUNT</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="gridTitleInput" type="text" value="Encrypted Ledger" style="max-width:180px;" />
+            <input id="formulaBarInput" type="text" placeholder="Select cell & enter value or =SUM(B2:B2)" />
+            <button type="button" id="saveGridBtn">💾 Encrypt Sheet</button>
+            <button type="button" id="exportCsvBtn">Export .csv</button>
+          </div>
+          <div style="overflow-x:auto;max-height:290px;">
+            <table id="hartGridTable" class="hart-grid"></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="ws-brain" class="ws-subview">
+        <div class="card">
+          <h2>Hart Brain — Local Hybrid Semantic Search (Free • ~2 MB RAM)</h2>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="brainQueryInput" type="text" placeholder="Search your encrypted docs, spreadsheets, vault notes & walkthroughs..." />
+            <button type="button" id="brainSearchBtn">🔍 Search Space</button>
+          </div>
+          <div id="brainResults"></div>
+        </div>
+      </div>
+
+      <div id="ws-antivenom" class="ws-subview">
+        <div class="card">
+          <h2>Hart's Anti-Venom — EVM Address Poisoning &amp; Vanity Guard (Free)</h2>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="avInspectInput" type="text" placeholder="Paste 0x... EVM address to inspect middle-hex & Keccak-256 visual blocks" />
+            <button type="button" id="avInspectBtn">Inspect Address</button>
+          </div>
+          <div id="avResultBox" style="padding:8px;border:1px solid var(--border);border-radius:6px;margin-bottom:10px;">Paste any 42-character 0x EVM address above.</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input id="avLabelInput" type="text" placeholder="Trusted Contact Label" />
+            <input id="avAddrInput" type="text" placeholder="0x..." />
+            <button type="button" id="avAddContactBtn">+ Save Contact</button>
+          </div>
+          <div id="avContactsList" style="font-size:11px;"></div>
+        </div>
+      </div>
+
+      <div id="ws-gamer" class="ws-subview">
+        <div class="card">
+          <h2>Gamer Companion Pinboard &amp; Focus Lock (Free)</h2>
+          <input id="gamerActiveGame" type="text" placeholder="Active Game / Mission" style="width:100%;margin-bottom:6px;" />
+          <textarea id="gamerNotes" rows="5" placeholder="Encrypted walkthroughs, build notes & codes..." style="width:100%;margin-bottom:6px;background:rgba(8,5,22,0.85);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:inherit;"></textarea>
+          <div style="display:flex;gap:6px;">
+            <input id="focusDomainsInput" type="text" placeholder="Distraction blocklist (e.g. reddit.com, x.com)" />
+            <button type="button" id="saveGamerBtn">💾 Save Pinboard</button>
+          </div>
+        </div>
+      </div>
+
       <div class="bottom-dock">
         <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
         <div class="bottom-dock-buttons">
-          <button type="button" class="tile dock-btn" data-url="https://gameradiodb.com/deck?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
-          <button type="button" class="tile dock-btn" data-url="https://gameradiodb.com/deck?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
-          <button type="button" class="tile dock-btn" data-url="https://gameradiodb.com/deck?list=PLYUNSnm_CxY8" data-title="Josh's Favorites — Liked Music">Liked Music</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
+          <button type="button" class="tile dock-btn" data-url="https://music.youtube.com/playlist?list=PLYUNSnm_CxY8" data-title="Josh's Favorites — Liked Music">Liked Music</button>
           <button type="button" class="tile dock-btn" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="border-color:var(--accent);color:var(--accent);">☕ Support Me</button>
         </div>
       </div>
     </section>
   </main>
+  
+  <!-- Zero-Knowledge Private Spaces Login / Create Modal -->
+  <div id="spaceLoginModal" class="space-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="space-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:13px;">🔐 Hart Avenue — Private Spaces Login</h2>
+        <button type="button" id="closeSpaceModalBtn" style="padding:3px 8px;">✕</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin:0 0 10px;">
+        Zero-knowledge local encryption (Argon2id + XChaCha20-Poly1305). Unlock an existing Private Space or create a new one to access your encrypted Vault, 2FA, Hart Write, Hart Grid, Hart Brain &amp; Anti-Venom tools.
+      </p>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px;">UNLOCK EXISTING PRIVATE SPACE</div>
+        <select id="existingSpacesSelect"></select>
+        <input id="unlockPassword" type="password" placeholder="Master Password" />
+        <input id="unlockSecretKey" type="text" placeholder="Secret Key (HA-XXXXXX-...)" />
+        <button type="button" id="unlockSpaceBtn" style="width:100%;">Unlock Private Space</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:11px;color:var(--accent2);font-weight:700;margin-bottom:4px;">OR CREATE NEW ZERO-KNOWLEDGE SPACE (FREE)</div>
+        <input id="newSpaceName" type="text" placeholder="Space Name (e.g. Personal, Work, Gaming)" />
+        <input id="newSpacePassword" type="password" placeholder="Create Master Password (8+ characters)" />
+        <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+          <input id="burnerCheck" type="checkbox" style="width:auto;min-width:auto;margin:0;" /> RAM-Only Ephemeral Burner Space
+        </label>
+        <button type="button" id="createSpaceBtn" style="width:100%;">+ Create &amp; Enter Private Space</button>
+      </div>
+      <div id="modalFeedback" style="font-size:11px;color:#fbbf24;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Vault & 2FA Drawer (Available when logged in) -->
+  <aside id="vaultDrawer" class="vault-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;">🔑 Zero-Knowledge Vault &amp; 2FA</h2>
+      <button type="button" id="closeVaultDrawerBtn" style="padding:3px 8px;">✕</button>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px;">
+      <input id="vTitle" type="text" placeholder="Site Name (e.g. GitHub)" style="width:100%;margin-bottom:5px;" />
+      <input id="vDomain" type="text" placeholder="Domain (e.g. github.com)" style="width:100%;margin-bottom:5px;" />
+      <input id="vUser" type="text" placeholder="Username / Email" style="width:100%;margin-bottom:5px;" />
+      <input id="vPass" type="password" placeholder="Password" style="width:100%;margin-bottom:5px;" />
+      <input id="vTotp" type="text" placeholder="2FA TOTP Secret (optional)" style="width:100%;margin-bottom:6px;" />
+      <button type="button" id="vSaveBtn" style="width:100%;">+ Encrypt &amp; Store Login</button>
+    </div>
+    <div id="vaultLoginsList"></div>
+  </aside>
+
   <script src="app.js"></script>
 </body>
 </html>

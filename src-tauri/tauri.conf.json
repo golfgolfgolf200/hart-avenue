@@ -1,58 +1,37 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Hart Avenue",
-  "version": "0.2.19",
-  "identifier": "com.gameradiodb.hartavenue",
+  "version": "0.4.0",
+  "identifier": "com.gameradiodb.hartavenue.spaces",
   "build": {
     "frontendDist": "../ui"
   },
   "app": {
     "withGlobalTauri": true,
-    "security": {
-      "csp": "default-src 'self'; connect-src 'self' https://gameradiodb.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;",
-      "freezePrototype": true
-    },
     "windows": [
       {
-        "title": "Hart Avenue \u2014 Hardened Game-Radio Browser (GameRadioDB.com)",
+        "label": "main",
+        "title": "Hart Avenue \u2014 Zero-Knowledge Private Spaces & Game-Radio HUD",
         "width": 1380,
         "height": 880,
-        "minWidth": 960,
-        "minHeight": 640,
-        "resizable": true
+        "minWidth": 1024,
+        "minHeight": 700,
+        "resizable": true,
+        "center": true
       }
-    ]
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://gameradiodb.com; connect-src 'self' https://gameradiodb.com https://sync.hartavenuebrowser.tech https://api.pwnedpasswords.com http://127.0.0.1:* http://localhost:*; media-src 'self' https: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'"
+    }
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "deb",
-      "appimage",
-      "msi",
-      "nsis"
-    ],
-    "linux": {
-      "deb": {
-        "depends": [
-          "libwebkit2gtk-4.1-0",
-          "libgtk-3-0",
-          "gstreamer1.0-libav",
-          "gstreamer1.0-plugins-bad",
-          "gstreamer1.0-plugins-ugly"
-        ]
-      }
-    },
-    "windows": {
-      "webviewInstallMode": {
-        "type": "embedBootstrapper"
-      }
-    },
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.ico",
-      "icons/icon.png"
+      "icons/icon.ico"
     ]
   }
 }

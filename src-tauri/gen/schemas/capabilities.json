@@ -1,0 +1,1 @@
+{"hart-avenue-hardened-hud":{"identifier":"hart-avenue-hardened-hud","description":"Strict least-privilege IPC scope for Hart Avenue local HUD only","local":true,"windows":["main"],"permissions":["core:default"]}}

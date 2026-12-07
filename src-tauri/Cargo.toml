@@ -1,7 +1,7 @@
 [package]
-name = "hart-avenue"
-version = "0.1.0"
-description = "Hart Avenue — Privacy-First, Multi-Layer Hardened Game-Radio Browser for GameRadioDB.com"
+name = "hart-avenue-private-spaces"
+version = "0.4.0"
+description = "Hart Avenue — Post-Quantum Zero-Knowledge Private Spaces, Vault, Office & Game-Radio Browser"
 authors = ["Hart / GameRadioDB"]
 edition = "2021"
 
@@ -13,3 +13,23 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 url = "2"
+argon2 = "0.5"
+chacha20poly1305 = { version = "0.10", features = ["std"] }
+hkdf = "0.12"
+sha2 = "0.10"
+sha3 = "0.10"
+sha1 = "0.10"
+blake3 = "1.5"
+hmac = "0.12"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+base64 = "0.22"
+data-encoding = "2.6"
+hex = "0.4"
+tiny-keccak = { version = "2.0", features = ["keccak"] }
+ml-kem = "0.2"
+fips204 = "0.4"
+fips205 = "0.4"
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12", "prefer-post-quantum"] }
+ureq = { version = "2.10", default-features = false, features = ["json", "tls"] }
+rustls-pemfile = "2"

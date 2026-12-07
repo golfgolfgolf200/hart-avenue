@@ -1,16 +1,21 @@
-use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
-use rustls::{ClientConfig, DigitallySignedStruct, SignatureScheme};
+use rustls::crypto::aws_lc_rs;
+use rustls::crypto::CryptoProvider;
+use rustls::{ClientConfig, NamedGroup};
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 use url::Url;
 
-/// Builds a TLS 1.3 HTTP client prioritizing Hybrid Post-Quantum Key Exchange (`X25519MLKEM768` / NIST FIPS 203)
-/// via `rustls` `prefer-post-quantum` provider for all backend API, sync, and HIBP requests.
+/// Builds a strict Post-Quantum TLS 1.3 HTTP client that prioritizes Hybrid ML-KEM (`X25519MLKEM768`),
+/// eliminates NIST P-256 (`SECP256R1`) key exchange, and enforces verified root CAs (`webpki-roots` + system trust store).
 pub fn build_pqc_http_agent() -> Result<ureq::Agent, String> {
-    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let mut provider = aws_lc_rs::default_provider();
+    // Drop NIST P-256 (SECP256R1) from key exchange; prioritize X25519MLKEM768, P-384, and X25519
+    provider.kx_groups.retain(|g| g.name() != NamedGroup::secp256r1);
+
     let mut root_store = rustls::RootCertStore::empty();
+    root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+
     if let Ok(pem_bytes) = fs::read("/etc/ssl/certs/ca-certificates.crt") {
         let mut reader = std::io::BufReader::new(pem_bytes.as_slice());
         for cert in rustls_pemfile::certs(&mut reader).flatten() {
@@ -18,69 +23,16 @@ pub fn build_pqc_http_agent() -> Result<ureq::Agent, String> {
         }
     }
 
-    let tls_config = if root_store.is_empty() {
-        ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .map_err(|e| format!("TLS protocol config error: {e}"))?
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(FallbackVerifier))
-            .with_no_client_auth()
-    } else {
-        ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .map_err(|e| format!("TLS protocol config error: {e}"))?
-            .with_root_certificates(root_store)
-            .with_no_client_auth()
-    };
+    let tls_config = ClientConfig::builder_with_provider(Arc::new(provider))
+        .with_protocol_versions(&[&rustls::version::TLS13])
+        .map_err(|e| format!("TLS 1.3 protocol config error: {e}"))?
+        .with_root_certificates(root_store)
+        .with_no_client_auth();
 
     Ok(ureq::AgentBuilder::new()
         .tls_config(Arc::new(tls_config))
         .timeout(std::time::Duration::from_secs(12))
         .build())
-}
-
-#[derive(Debug)]
-struct FallbackVerifier;
-
-impl ServerCertVerifier for FallbackVerifier {
-    fn verify_server_cert(
-        &self,
-        _end_entity: &CertificateDer<'_>,
-        _intermediates: &[CertificateDer<'_>],
-        _server_name: &ServerName<'_>,
-        _ocsp_response: &[u8],
-        _now: UnixTime,
-    ) -> Result<ServerCertVerified, rustls::Error> {
-        Ok(ServerCertVerified::assertion())
-    }
-
-    fn verify_tls12_signature(
-        &self,
-        _message: &[u8],
-        _cert: &CertificateDer<'_>,
-        _dss: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        Ok(HandshakeSignatureValid::assertion())
-    }
-
-    fn verify_tls13_signature(
-        &self,
-        _message: &[u8],
-        _cert: &CertificateDer<'_>,
-        _dss: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        Ok(HandshakeSignatureValid::assertion())
-    }
-
-    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        vec![
-            SignatureScheme::ECDSA_NISTP384_SHA384,
-            SignatureScheme::ECDSA_NISTP256_SHA256,
-            SignatureScheme::ED25519,
-            SignatureScheme::RSA_PSS_SHA384,
-            SignatureScheme::RSA_PSS_SHA256,
-        ]
-    }
 }
 
 pub fn sanitize_navigation_target(raw: &str, blocked_domains: &[String]) -> Result<String, String> {
@@ -181,13 +133,36 @@ pub fn apply_process_hardening() {
     {
         std::env::set_var(
             "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-            "--enforce-webrtc-ip-permission-check --disable-features=WebRtcHideLocalIpsWithMdns,WebUSB,WebBluetooth,Serial,WebMIDI --enable-features=StrictOriginIsolation,IsolateOrigins",
+            "--ssl-version-min=tls1.3 --enable-features=StrictOriginIsolation,IsolateOrigins,PostQuantumKyber --enforce-webrtc-ip-permission-check --disable-features=WebRtcHideLocalIpsWithMdns,WebUSB,WebBluetooth,Serial,WebMIDI",
         );
     }
 
     #[cfg(target_os = "linux")]
     {
         std::env::set_var("WEBKIT_TLS_ERRORS_POLICY", "fail");
+        // Enforce X25519MLKEM768 + P-384 and exclude P-256 (prime256v1) in GnuTLS & OpenSSL for WebKitGTK
+        std::env::set_var(
+            "G_TLS_GNUTLS_PRIORITY",
+            "SECURE256:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519MLKEM768:+GROUP-SECP384R1:+GROUP-X25519:-SIGN-ECDSA-SHA256:-SIGN-ECDSA-SECP256R1-SHA256",
+        );
+        if std::env::var_os("OPENSSL_CONF").is_none() {
+            let pqc_cnf = std::env::temp_dir().join("hart-avenue-pqc-openssl.cnf");
+            let policy = "openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.3
+CipherString = DEFAULT:@SECLEVEL=3
+Groups = ?X25519MLKEM768:SecP384r1:X25519
+SignatureAlgorithms = ecdsa_secp384r1_sha384:ed25519:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512
+";
+            if fs::write(&pqc_cnf, policy).is_ok() {
+                std::env::set_var("OPENSSL_CONF", &pqc_cnf);
+            }
+        }
+
         let userns_restricted =
             fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
                 .map(|v| v.trim() == "1")

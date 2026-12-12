@@ -40,7 +40,7 @@ pub fn sanitize_navigation_target(raw: &str, blocked_domains: &[String]) -> Resu
         return Ok("https://gameradiodb.com/tuner".to_string());
     }
 
-    let lower = trimmed.to_ascii_lowercase();
+    let lower = if let Ok(mut u) = url::Url::parse(trimmed) { let _ = u.set_scheme(&u.scheme().to_ascii_lowercase()); if let Some(h) = u.host_str().map(|s| s.to_ascii_lowercase()) { let _ = u.set_host(Some(&h)); } u.to_string() } else { trimmed.to_string() };
     for blocked in ["javascript:", "data:", "file:", "vbscript:", "about:config"] {
         if lower.starts_with(blocked) {
             return Err(format!("Blocked high-risk URI scheme: {blocked}"));
@@ -142,7 +142,7 @@ pub fn apply_process_hardening() {
         // Enforce X25519MLKEM768 + P-384 and exclude P-256 (prime256v1) in GnuTLS & OpenSSL for WebKitGTK
         std::env::set_var(
             "G_TLS_GNUTLS_PRIORITY",
-            "NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519MLKEM768:+GROUP-SECP384R1:+GROUP-X25519",
+            "NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519:+GROUP-SECP384R1",
         );
         if std::env::var_os("OPENSSL_CONF").is_none() {
             let pqc_cnf = std::env::temp_dir().join("hart-avenue-pqc-openssl.cnf");

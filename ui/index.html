@@ -455,7 +455,7 @@
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid var(--accent2);
-      background: linear-gradient(90deg, rgba(244, 114, 182, 0.14), rgba(34, 211, 238, 0.12));
+      background: rgba(8, 6, 22, 0.94) !important; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
     }
     body.space-unlocked .upgrade-banner { display: flex; }
     .write-editor {
@@ -590,7 +590,7 @@
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.4.5-PQC</span>
+          <span class="status-badge" id="versionBadge">v0.4.6-PQC</span>
         </div>
       </div>
       <!-- Logged-In Private Space Navigation & Upgrade Bar (hidden until logged in) -->
@@ -610,7 +610,7 @@
         </div>
       </div>
 
-      <div id="secretKeyBanner" style="display:none;margin:8px 14px 0;padding:10px 12px;border:1px solid #fbbf24;border-radius:8px;background:rgba(251,191,36,0.12);align-items:center;justify-content:space-between;gap:10px;">
+      <div id="secretKeyBanner" style="display:none;margin:8px 14px 0;padding:10px 12px;border:1px solid #fbbf24;border-radius:8px;background:rgba(8,6,22,0.95) !important;box-shadow:0 4px 18px rgba(0,0,0,0.7);align-items:center;justify-content:space-between;gap:10px;">
         <div style="font-size:12px;">
           <strong style="color:#fbbf24;">⚠️ SAVE YOUR ZERO-KNOWLEDGE SECRET KEY NOW:</strong>
           <code id="secretKeyBannerCode" style="margin-left:6px;padding:2px 6px;background:rgba(0,0,0,0.45);border-radius:4px;color:#fff;font-size:12px;"></code>
@@ -749,9 +749,9 @@
       <div class="bottom-dock">
         <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
         <div class="bottom-dock-buttons">
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Playlist I">Mix I</button>
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLiS6Vfvl1wBA1WQGptyVcGX" data-title="Josh's Favorites — Playlist II">Mix II</button>
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLYUNSnm_CxY8" data-title="Josh's Favorites — Liked Music">Liked Music</button>
+          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLYUNSnm_CxY8" data-title="Josh's Favorites — Mix 1: Liked Music">Mix 1 (Liked Music)</button>
+          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Mix 2: The Bussiness">Mix 2 (The Bussiness)</button>
+          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLiS6Vfvl1wBA1WQGptyVcGX" data-title="Josh's Favorites — Mix 3: The Bussiness 2">Mix 3 (The Bussiness 2)</button>
           <button type="button" class="tile dock-btn" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="border-color:var(--accent);color:var(--accent);">☕ Support Me</button>
         </div>
       </div>

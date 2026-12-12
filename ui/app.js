@@ -61,10 +61,22 @@
     if (e.key === "Enter") launchHardenedUrl(omnibox.value);
   });
 
-  // Quick-launch tiles
+  // Quick-launch tiles (bottom-dock allowlisted URLs open via system browser; others open in isolated WebView)
   document.querySelectorAll(".tile[data-url]").forEach((tile) => {
-    tile.addEventListener("click", () => {
-      launchHardenedUrl(tile.getAttribute("data-url"), tile.getAttribute("data-title"));
+    tile.addEventListener("click", async () => {
+      const url = tile.getAttribute("data-url");
+      const title = tile.getAttribute("data-title");
+      if (tile.classList.contains("dock-btn") && invoke) {
+        setStatus("Launching allowlisted external session: " + url, false);
+        try {
+          await invoke("open_external_url", { url });
+          setStatus("Opened in system browser: " + (title || url), false);
+        } catch (err) {
+          setStatus("EXTERNAL LAUNCH BLOCKED: " + String(err), true);
+        }
+        return;
+      }
+      launchHardenedUrl(url, title);
     });
   });
 

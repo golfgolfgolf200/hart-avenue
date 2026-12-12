@@ -590,7 +590,7 @@
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.4.3-PQC</span>
+          <span class="status-badge" id="versionBadge">v0.4.4-PQC</span>
         </div>
       </div>
       <!-- Logged-In Private Space Navigation & Upgrade Bar (hidden until logged in) -->
@@ -607,6 +607,18 @@
           <button type="button" id="openVaultDrawerBtn" style="font-size:11px;padding:5px 9px;">🔑 Vault &amp; 2FA</button>
           <button type="button" id="exportCapsuleBtn" style="font-size:11px;padding:5px 9px;">📦 Backup .hartvault</button>
           <button type="button" id="lockSpaceBtn" style="font-size:11px;padding:5px 9px;border-color:#fb7185;color:#fecdd3;">🔒 Lock Space</button>
+        </div>
+      </div>
+
+      <div id="secretKeyBanner" style="display:none;margin:8px 14px 0;padding:10px 12px;border:1px solid #fbbf24;border-radius:8px;background:rgba(251,191,36,0.12);align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-size:12px;">
+          <strong style="color:#fbbf24;">⚠️ SAVE YOUR ZERO-KNOWLEDGE SECRET KEY NOW:</strong>
+          <code id="secretKeyBannerCode" style="margin-left:6px;padding:2px 6px;background:rgba(0,0,0,0.45);border-radius:4px;color:#fff;font-size:12px;"></code>
+          <span style="color:var(--muted);font-size:11px;margin-left:6px;">Required with your Master Password to unlock this Space later.</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="copySecretKeyBannerBtn" style="font-size:11px;padding:4px 9px;border-color:#fbbf24;color:#fbbf24;">📋 Copy Key</button>
+          <button type="button" id="dismissSecretKeyBannerBtn" style="font-size:11px;padding:4px 8px;">✕</button>
         </div>
       </div>
 

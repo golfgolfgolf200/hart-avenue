@@ -237,7 +237,8 @@ pub fn derive_keys_pqc(
         ikm.extend_from_slice(ss);
     }
 
-    let hk = Hkdf::<Sha384>::new(Some(salt), &ikm);
+    let hk_vault = Hkdf::<Sha384>::new(Some(salt), &ikm);
+    let hk_base = Hkdf::<Sha384>::new(Some(salt), &*argon_key);
     let mut vault_key = Zeroizing::new([0u8; 32]);
     let mut auth_key = Zeroizing::new([0u8; 32]);
 
@@ -246,21 +247,18 @@ pub fn derive_keys_pqc(
     } else {
         b"hart-avenue-vault-xchacha20-v1".as_slice()
     };
-    let info_auth = if mlkem_shared_secret.is_some() {
-        b"hart-avenue-pqc-sync-auth-v2".as_slice()
-    } else {
-        b"hart-avenue-sync-auth-v1".as_slice()
-    };
 
-    hk.expand(info_vault, &mut *vault_key)
+    hk_vault
+        .expand(info_vault, &mut *vault_key)
         .map_err(|_| "HKDF-SHA384 vault key expansion failed".to_string())?;
-    hk.expand(info_auth, &mut *auth_key)
+    hk_base
+        .expand(b"hart-avenue-sync-auth-v1", &mut *auth_key)
         .map_err(|_| "HKDF-SHA384 auth key expansion failed".to_string())?;
 
     Ok((vault_key, auth_key))
 }
 
-fn decapsulate_mlkem1024(dk_bytes: &[u8], ct_bytes: &[u8]) -> Result<Zeroizing<Vec<u8>>, String> {
+pub fn decapsulate_mlkem1024(dk_bytes: &[u8], ct_bytes: &[u8]) -> Result<Zeroizing<Vec<u8>>, String> {
     type DkEncoded = <MlKem1024 as KemCore>::DecapsulationKey;
     type CtEncoded = ml_kem::Ciphertext<MlKem1024>;
 
@@ -713,4 +711,98 @@ pub fn export_capsule_file(state: &UnlockedSpaceState, dest: &Path) -> Result<()
     let pretty = serde_json::to_string_pretty(&capsule).map_err(|e| e.to_string())?;
     fs::write(dest, pretty).map_err(|e| format!("Failed writing .hartvault capsule: {e}"))?;
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_pqc_vault_roundtrip_and_tamper_detection() {
+        let secret_key = generate_secret_key();
+        let password = "CorrectHorseBatteryStaple!2026";
+        let salt = [7u8; 16];
+
+        let (mlkem_ct, mlkem_dk, mldsa_pk, mldsa_sk) = generate_space_pqc_keys().unwrap();
+        let ss = decapsulate_mlkem1024(&mlkem_dk, &mlkem_ct).unwrap();
+        let (vault_key, auth_key) = derive_keys_pqc(password, &secret_key, &salt, Some(&ss)).unwrap();
+
+        let state = UnlockedSpaceState {
+            meta: SpaceMeta {
+                id: "space-test".into(),
+                name: "Test Sanctuary".into(),
+                theme_scene: "assets/synth-beach.webp".into(),
+                default_station_query: "Flash FM".into(),
+                ephemeral_burner: false,
+                cloud_sync_enabled: false,
+                sync_endpoint: "https://sync.hartavenuebrowser.tech".into(),
+                sync_account_id: String::new(),
+                vault_version: 1,
+                created_at: 1700000000,
+                pqc_suite: default_pqc_suite(),
+            },
+            payload: VaultPayload {
+                logins: vec![VaultLoginItem {
+                    id: "login-1".into(),
+                    title: "GameRadioDB".into(),
+                    domain: "gameradiodb.com".into(),
+                    username: "josh".into(),
+                    password: "SuperSecretPassword#99".into(),
+                    totp_secret: "JBSWY3DPEHPK3PXP".into(),
+                    notes: "test".into(),
+                    updated_at: 1700000000,
+                }],
+                ..Default::default()
+            },
+            vault_key,
+            auth_key,
+            salt,
+            version_etag: 1,
+            space_dir: std::env::temp_dir().join("hart-test-unused"),
+            mlkem_ct,
+            mlkem_dk,
+            mldsa_pk,
+            mldsa_sk,
+        };
+
+        let mut enc = encrypt_vault_payload_pqc(&state, 1).unwrap();
+        let (dec_payload, ..) = decrypt_vault_file(&enc, password, &secret_key).unwrap();
+        assert_eq!(dec_payload.logins.len(), 1);
+        assert_eq!(dec_payload.logins[0].password, "SuperSecretPassword#99");
+
+        // Wrong password must fail
+        assert!(decrypt_vault_file(&enc, "WrongPassword123", &secret_key).is_err());
+
+        // Tampering with ciphertext must trigger BLAKE3 / ML-DSA-87 verification failure
+        let mut tampered_bytes = B64.decode(&enc.ciphertext_b64).unwrap();
+        tampered_bytes[0] ^= 0xff;
+        enc.ciphertext_b64 = B64.encode(tampered_bytes);
+        assert!(decrypt_vault_file(&enc, password, &secret_key).is_err());
+    }
+
+    #[test]
+    fn test_fips205_slh_dsa_and_totp_and_antivenom() {
+        let att = sign_capsule_slh_dsa(b"hart-avenue-pqc-capsule").unwrap();
+        assert_eq!(
+            att["signature_standard"],
+            "NIST FIPS 205 SLH-DSA-SHAKE-256f (Stateless Hash-Based)"
+        );
+
+        let (code, rem) = generate_totp_code("JBSWY3DPEHPK3PXP").unwrap();
+        assert_eq!(code.len(), 6);
+        assert!(rem >= 1 && rem <= 30);
+
+        let trusted = vec![TrustedAddress {
+            id: "1".into(),
+            label: "Treasury".into(),
+            address: "0x1234567890abcdef1234567890abcdef12345678".into(),
+            chain: "EVM".into(),
+        }];
+        let poison = crate::antivenom::inspect_evm_address(
+            "0x1234000000000000000000000000000000005678",
+            &trusted,
+        );
+        assert_eq!(poison.risk_level, "CRITICAL");
+    }
 }

@@ -130,7 +130,8 @@ fn create_private_space(
     rand::RngCore::fill_bytes(&mut rand::thread_rng(), &mut salt);
 
     let (mlkem_ct, mlkem_dk, mldsa_pk, mldsa_sk) = vault::generate_space_pqc_keys()?;
-    let (vault_key, auth_key) = vault::derive_keys_pqc(&master_password, &secret_key, &salt, None)?;
+    let mlkem_ss = vault::decapsulate_mlkem1024(&mlkem_dk, &mlkem_ct)?;
+    let (vault_key, auth_key) = vault::derive_keys_pqc(&master_password, &secret_key, &salt, Some(&mlkem_ss))?;
     let id = format!("space-{}", vault::now_unix());
     let space_dir = if ephemeral_burner {
         std::env::temp_dir().join(format!("hart-burner-{}", vault::now_unix()))

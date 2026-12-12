@@ -1,5 +1,4 @@
 use rustls::crypto::aws_lc_rs;
-use rustls::crypto::CryptoProvider;
 use rustls::{ClientConfig, NamedGroup};
 use std::fs;
 use std::path::Path;
@@ -143,7 +142,7 @@ pub fn apply_process_hardening() {
         // Enforce X25519MLKEM768 + P-384 and exclude P-256 (prime256v1) in GnuTLS & OpenSSL for WebKitGTK
         std::env::set_var(
             "G_TLS_GNUTLS_PRIORITY",
-            "SECURE256:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519MLKEM768:+GROUP-SECP384R1:+GROUP-X25519:-SIGN-ECDSA-SHA256:-SIGN-ECDSA-SECP256R1-SHA256",
+            "NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519MLKEM768:+GROUP-SECP384R1:+GROUP-X25519",
         );
         if std::env::var_os("OPENSSL_CONF").is_none() {
             let pqc_cnf = std::env::temp_dir().join("hart-avenue-pqc-openssl.cnf");
@@ -154,9 +153,9 @@ ssl_conf = ssl_sect
 system_default = system_default_sect
 [system_default_sect]
 MinProtocol = TLSv1.3
-CipherString = DEFAULT:@SECLEVEL=3
+CipherString = DEFAULT:@SECLEVEL=2
 Groups = ?X25519MLKEM768:SecP384r1:X25519
-SignatureAlgorithms = ecdsa_secp384r1_sha384:ed25519:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512
+SignatureAlgorithms = ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256:ed25519:rsa_pss_rsae_sha384:rsa_pss_rsae_sha256:rsa_pss_rsae_sha512
 ";
             if fs::write(&pqc_cnf, policy).is_ok() {
                 std::env::set_var("OPENSSL_CONF", &pqc_cnf);

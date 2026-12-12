@@ -61,16 +61,15 @@
     if (e.key === "Enter") launchHardenedUrl(omnibox.value);
   });
 
-  // Quick-launch tiles (bottom-dock allowlisted URLs open via system browser; others open in isolated WebView)
+  // Quick-launch tiles (all browsing & YouTube Music playlists open natively inside Hart Avenue's isolated PQC WebView)
   document.querySelectorAll(".tile[data-url]").forEach((tile) => {
     tile.addEventListener("click", async () => {
-      const url = tile.getAttribute("data-url");
+      const url = tile.getAttribute("data-url") || "";
       const title = tile.getAttribute("data-title");
-      if (tile.classList.contains("dock-btn") && invoke) {
-        setStatus("Launching allowlisted external session: " + url, false);
+      if (url.startsWith("https://buymeacoffee.com/") && invoke) {
         try {
           await invoke("open_external_url", { url });
-          setStatus("Opened in system browser: " + (title || url), false);
+          setStatus("Opened external tip page: " + url, false);
         } catch (err) {
           setStatus("EXTERNAL LAUNCH BLOCKED: " + String(err), true);
         }
@@ -404,6 +403,38 @@
 
   const COLS = ["A", "B", "C", "D", "E", "F", "G"];
   const ROWS = 10;
+  function evalGridCell(raw, cells, depth = 0) {
+    const val = String(raw ?? "").trim();
+    if (!val.startsWith("=") || depth > 8) return val;
+    const expr = val.slice(1).trim().toUpperCase();
+    const sumMatch = expr.match(/^SUM\(([A-G])(\d+):([A-G])(\d+)\)$/);
+    if (sumMatch) {
+      const c1 = COLS.indexOf(sumMatch[1]), r1 = Number(sumMatch[2]);
+      const c2 = COLS.indexOf(sumMatch[3]), r2 = Number(sumMatch[4]);
+      let total = 0;
+      for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+        for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+          const v = parseFloat(evalGridCell(cells[`${COLS[c]}${r}`], cells, depth + 1));
+          if (!Number.isNaN(v)) total += v;
+        }
+      }
+      return String(Math.round(total * 10000) / 10000);
+    }
+    const resolved = expr.replace(/\b([A-G]\d+)\b/g, (_, ref) => {
+      const n = parseFloat(evalGridCell(cells[ref], cells, depth + 1));
+      return Number.isNaN(n) ? "0" : String(n);
+    });
+    if (/^[0-9+\-*/().\s]+$/.test(resolved)) {
+      try {
+        const out = Function(`"use strict"; return (${resolved});`)();
+        if (typeof out === "number" && Number.isFinite(out)) {
+          return String(Math.round(out * 10000) / 10000);
+        }
+      } catch (_) {}
+    }
+    return val;
+  }
+
   function renderGrid(cells) {
     const table = document.getElementById("hartGridTable");
     if (!table) return;
@@ -412,7 +443,8 @@
       html += `<tr><th>${r}</th>`;
       for (const c of COLS) {
         const coord = `${c}${r}`;
-        html += `<td class="${coord === selectedCell ? "selected" : ""}" data-coord="${coord}">${escapeHtml(cells[coord] ?? "")}</td>`;
+        const displayVal = evalGridCell(cells[coord] ?? "", cells);
+        html += `<td class="${coord === selectedCell ? "selected" : ""}" data-coord="${coord}">${escapeHtml(displayVal)}</td>`;
       }
       html += "</tr>";
     }
@@ -454,10 +486,25 @@
       });
       let snap = await invoke("get_unlocked_snapshot").catch(() => null);
       if (!snap || !snap.meta) {
-        snap = { meta: res.space, logins_redacted: [], write_docs: [], grid_sheets: [], trusted_addresses: [], blocked_domains: [] };
+        snap = { meta: res.meta, logins_redacted: [], write_docs: [], grid_sheets: [], trusted_addresses: [], blocked_domains: [] };
       }
       enterLoggedInState(snap);
-      setStatus(`SAVE SECRET KEY: ${res.secret_key_once}`, false);
+      const banner = document.getElementById("secretKeyBanner");
+      const codeEl = document.getElementById("secretKeyBannerCode");
+      if (banner && codeEl && res.secret_key_once) {
+        codeEl.textContent = res.secret_key_once;
+        banner.style.display = "flex";
+        const copyBtn = document.getElementById("copySecretKeyBannerBtn");
+        if (copyBtn) {
+          copyBtn.onclick = async () => {
+            await navigator.clipboard.writeText(res.secret_key_once);
+            copyBtn.textContent = "✓ Copied!";
+          };
+        }
+        const dismissBtn = document.getElementById("dismissSecretKeyBannerBtn");
+        if (dismissBtn) dismissBtn.onclick = () => { banner.style.display = "none"; };
+      }
+      setStatus(`Private Space created! Copy your Secret Key from the yellow banner above.`, false);
     } catch (e) { modalFeedback.textContent = String(e); }
   };
 
@@ -541,9 +588,19 @@
   document.getElementById("avInspectBtn").onclick = async () => {
     try {
       const res = await invoke("inspect_evm_address_cmd", { address: document.getElementById("avInspectInput").value });
-      document.getElementById("avResultBox").innerHTML = res.valid_evm
-        ? `Fingerprint: <span class="av-blocks">${res.visual_blocks.map((c) => `<span class="av-block" style="background:${c}"></span>`).join("")}</span> <b>[${res.risk_level}]</b> — <code>${escapeHtml(res.prefix_4)}...${escapeHtml(res.suffix_4)}</code>`
-        : `<span style="color:#fb7185;">Invalid EVM address.</span>`;
+      if (res.risk_level === "NON_EVM") {
+        document.getElementById("avResultBox").innerHTML = `<span style="color:#fb7185;">Unrecognized address format. Paste a 42-char 0x... EVM address, bc1q/bc1p BTC address, or PGP block.</span>`;
+        return;
+      }
+      const blocks = (res.visual_blocks || []).map((c) => `<span class="av-block" style="background:${c}"></span>`).join("");
+      const matchBadge = res.matched_contact ? ` <span style="color:#4ade80;">(✓ Trusted Contact: ${escapeHtml(res.matched_contact)})</span>` : "";
+      const alertHtml = res.vanity_poison_alert
+        ? `<div style="margin-top:6px;padding:6px 8px;border-radius:5px;background:rgba(251,113,133,0.14);color:#fecdd3;font-size:11px;">${escapeHtml(res.vanity_poison_alert)}</div>`
+        : "";
+      document.getElementById("avResultBox").innerHTML = `
+        <div>Fingerprint: <span class="av-blocks">${blocks}</span> <b>[${escapeHtml(res.risk_level)}]</b> — <code>${escapeHtml(res.prefix_4)}...${escapeHtml(res.suffix_4)}</code>${matchBadge}</div>
+        ${alertHtml}
+      `;
     } catch (e) { setStatus(String(e), true); }
   };
 

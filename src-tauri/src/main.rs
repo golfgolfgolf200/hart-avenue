@@ -633,7 +633,7 @@ fn open_hardened_tab(
 
     let mut builder = WebviewWindowBuilder::new(&app, label, webview_url)
         .title(win_title)
-        .user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+        .user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15")
         .inner_size(1240.0, 820.0)
         .center()
         .disable_drag_drop_handler()

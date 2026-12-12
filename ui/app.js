@@ -61,20 +61,11 @@
     if (e.key === "Enter") launchHardenedUrl(omnibox.value);
   });
 
-  // Quick-launch tiles (all browsing & YouTube Music playlists open natively inside Hart Avenue's isolated PQC WebView)
+  // Quick-launch tiles: 100% of links, playlists, and Support Me open natively inside Hart Avenue's isolated PQC WebView
   document.querySelectorAll(".tile[data-url]").forEach((tile) => {
-    tile.addEventListener("click", async () => {
+    tile.addEventListener("click", () => {
       const url = tile.getAttribute("data-url") || "";
       const title = tile.getAttribute("data-title");
-      if (url.startsWith("https://buymeacoffee.com/") && invoke) {
-        try {
-          await invoke("open_external_url", { url });
-          setStatus("Opened external tip page: " + url, false);
-        } catch (err) {
-          setStatus("EXTERNAL LAUNCH BLOCKED: " + String(err), true);
-        }
-        return;
-      }
       launchHardenedUrl(url, title);
     });
   });

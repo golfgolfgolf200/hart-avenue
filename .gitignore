@@ -5,3 +5,10 @@ dist
 *.hartvault
 *.enc
 .DS_Store
+.env
+.env.*
+node_modules/
+.next/
+target/
+.venv/
+__pycache__/

@@ -54,9 +54,9 @@
   <header>
     <span id="deckTitle">JOSH'S FAVORITES — YOUTUBE DECK</span>
     <div class="pills">
-      <button type="button" data-list="PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v" data-label="Josh's Favorites — Playlist I">Mix I</button>
-      <button type="button" data-list="PLSC_5y3qYJCLlSoVfvHwBA1WQGpTyVcGX" data-label="Josh's Favorites — Playlist II">Mix II</button>
-      <button type="button" data-list="LM" data-label="Josh's Favorites — Liked Music">Liked Music</button>
+      <button type="button" data-list="PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v" data-label="Josh's Favorites — Playlist I">Mix I</button>
+      <button type="button" data-list="PLSC_5yJqYJCLiS6Vfvl1wBA1WQGptyVcGX" data-label="Josh's Favorites — Playlist II">Mix II</button>
+      <button type="button" data-list="PLYUNSnm_CxY8" data-label="Josh's Favorites — Liked Music">Liked Music</button>
     </div>
   </header>
   <iframe
@@ -81,7 +81,7 @@
       btn.addEventListener("click", () => loadList(btn.dataset.list, btn.dataset.label));
     });
 
-    const initialList = params.get("list") || "PLSC_5y3qYJCLaW8FU9WZkLBY1sb0yQv2v";
+    const initialList = params.get("list") || "PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v";
     const match = btns.find((b) => b.dataset.list === initialList);
     loadList(initialList, match ? match.dataset.label : "Josh's Favorites — Playlist I");
   </script>

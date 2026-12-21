@@ -537,6 +537,24 @@
         <div><strong>L3 PQC Vault: ML-KEM-1024/DSA-87 [ON]</span></div>
         <div><strong>L4 Hash/Sign: SLH-DSA + BLAKE3 [ON]</span></div>
       </div>
+      <h2>Hart Avenue FM — 24/7 Live Deck</h2>
+      <div class="card" id="hartFmCard" style="border-color:rgba(52,211,153,0.4);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#34d399;font-size:11px;">
+            <span id="hartFmDot" style="display:inline-block;width:8px;height:8px;border-radius:999px;background:#64748b;"></span>
+            <span>a33857 • 128kbps MP3</span>
+          </span>
+          <button id="hartFmToggleBtn" type="button" style="padding:4px 10px;font-size:11px;font-weight:700;background:#34d399;color:#052e16;border:none;border-radius:5px;cursor:pointer;">▶ Tune In</button>
+        </div>
+        <div id="hartFmTrack" style="font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;">
+          Now Spinning: Loading live feed...
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);">
+          <label for="hartFmVolume">Vol</label>
+          <input id="hartFmVolume" type="range" min="0" max="1" step="0.05" value="0.85" style="flex:1;accent-color:#34d399;cursor:pointer;" />
+          <span id="hartFmState">Standby</span>
+        </div>
+      </div>
       <h2>Mini FM Tuner — Live Search</h2>
       <div class="card">
         <input id="dbSearch" type="text" placeholder="Search 293+ stations, DJs, or tracks..." style="width:100%;margin-bottom:8px;" />

@@ -632,6 +632,107 @@
   
 
 
+
+  // Native Hart Avenue FM 24/7 Direct Icecast/MP3 Stream (a33857)
+  (function initHartAvenueFmDeck() {
+    const STREAM_URL = "https://streaming.live365.com/a33857";
+    const META_URL = "https://api.live365.com/station/a33857";
+    const toggleBtn = document.getElementById("hartFmToggleBtn");
+    const trackEl = document.getElementById("hartFmTrack");
+    const stateEl = document.getElementById("hartFmState");
+    const dotEl = document.getElementById("hartFmDot");
+    const volEl = document.getElementById("hartFmVolume");
+    if (!toggleBtn || !trackEl || !stateEl || !dotEl || !volEl) return;
+
+    const audio = new Audio();
+    audio.preload = "none";
+    audio.crossOrigin = "anonymous";
+    const savedVol = parseFloat(localStorage.getItem("hart-fm-volume") || "0.85");
+    audio.volume = Number.isFinite(savedVol) ? Math.min(1, Math.max(0, savedVol)) : 0.85;
+    volEl.value = String(audio.volume);
+
+    let wantPlaying = false;
+    let reconnectTimer = null;
+
+    function updateUi(statusText, isLive) {
+      stateEl.textContent = statusText;
+      dotEl.style.background = isLive ? "#34d399" : "#64748b";
+      dotEl.style.boxShadow = isLive ? "0 0 8px #34d399" : "none";
+      toggleBtn.textContent = wantPlaying ? "■ Stop" : "▶ Tune In";
+      toggleBtn.style.background = wantPlaying ? "#fb7185" : "#34d399";
+      toggleBtn.style.color = wantPlaying ? "#fff" : "#052e16";
+    }
+
+    function connectStream() {
+      if (!wantPlaying) return;
+      clearTimeout(reconnectTimer);
+      updateUi("Connecting...", false);
+      audio.src = STREAM_URL + "?t=" + Date.now();
+      audio.load();
+      audio.play().then(() => {
+        updateUi("LIVE ON AIR", true);
+        setStatus("Hart Avenue FM (a33857) streaming live at 128kbps.", false);
+      }).catch((err) => {
+        updateUi("Retrying...", false);
+        setStatus("Stream buffer retry: " + String(err), true);
+        reconnectTimer = setTimeout(connectStream, 4000);
+      });
+    }
+
+    function stopStream() {
+      wantPlaying = false;
+      clearTimeout(reconnectTimer);
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      updateUi("Standby", false);
+      setStatus("Hart Avenue FM stream stopped.", false);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (wantPlaying) {
+        stopStream();
+      } else {
+        wantPlaying = true;
+        connectStream();
+      }
+    });
+
+    volEl.addEventListener("input", () => {
+      const v = parseFloat(volEl.value);
+      if (Number.isFinite(v)) {
+        audio.volume = v;
+        localStorage.setItem("hart-fm-volume", String(v));
+      }
+    });
+
+    ["error", "stalled", "ended"].forEach((evt) => {
+      audio.addEventListener(evt, () => {
+        if (!wantPlaying) return;
+        updateUi("Reconnecting...", false);
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectStream, 3000);
+      });
+    });
+
+    async function pollMetadata() {
+      try {
+        const res = await fetch(META_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const cur = data && data["current-track"];
+        if (cur && cur.title) {
+          const artist = cur.artist ? " — " + cur.artist : "";
+          trackEl.textContent = "Now Spinning: " + cur.title + artist;
+          trackEl.title = cur.title + artist;
+        }
+      } catch (_) {}
+    }
+
+    pollMetadata();
+    setInterval(pollMetadata, 25000);
+  })();
+
   invoke("get_unlocked_snapshot").then(enterLoggedInState).catch(() => {});
 
   // Toggle body.scene-beach exclusively when beach-hart-avenue.webp is active

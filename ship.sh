@@ -2,7 +2,7 @@
 set -e
 
 MODE="${1:-local}"
-VER="${2:-0.4.7}"
+VER="${2:-0.4.8}"
 PREV="${3:-0.4.6}"
 REPO="golfgolfgolf200/hart-avenue"
 

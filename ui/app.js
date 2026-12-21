@@ -629,17 +629,6 @@
     } catch (e) { setStatus(String(e), true); }
   };
 
-  document.getElementById("syncNowBtn").onclick = async () => {
-    try {
-      const ver = await invoke("configure_and_push_cloud_sync", {
-        enabled: true,
-        syncEndpoint: "https://sync.hartavenuebrowser.tech",
-        syncAccountId: document.getElementById("syncAccountInput").value,
-      });
-      setStatus(`Blind encrypted vault synced (etag v${ver}).`, false);
-    } catch (e) { setStatus(String(e), true); }
-  };
-
   
 
 

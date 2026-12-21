@@ -1,6 +1,6 @@
 [package]
 name = "hart-avenue-private-spaces"
-version = "0.4.6"
+version = "0.4.7"
 description = "Hart Avenue — Post-Quantum Zero-Knowledge Private Spaces, Vault, Office & Game-Radio Browser"
 authors = ["Hart / GameRadioDB"]
 edition = "2021"

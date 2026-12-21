@@ -150,7 +150,7 @@ fn create_private_space(
         default_station_query,
         ephemeral_burner,
         cloud_sync_enabled: false,
-        sync_endpoint: "https://sync.hartavenuebrowser.tech".to_string(),
+        sync_endpoint: String::new(),
         sync_account_id: String::new(),
         vault_version: 1,
         created_at: vault::now_unix(),
@@ -560,25 +560,6 @@ fn semantic_search_space(
     Ok(semantic::hybrid_search(&query, &corpus, limit.unwrap_or(6)))
 }
 
-#[tauri::command]
-fn configure_and_push_cloud_sync(
-    state: State<'_, AppState>,
-    enabled: bool,
-    sync_endpoint: String,
-    sync_account_id: String,
-) -> Result<u64, String> {
-    let mut guard = state.active_space.write().map_err(|_| "Lock poisoned")?;
-    let space = guard.as_mut().ok_or("Vault locked")?;
-    space.meta.cloud_sync_enabled = enabled;
-    space.meta.sync_endpoint = sync_endpoint;
-    space.meta.sync_account_id = sync_account_id;
-    vault::save_unlocked_space(space)?;
-    if enabled {
-        vault::push_blind_cloud_sync(space)
-    } else {
-        Ok(space.version_etag)
-    }
-}
 
 #[tauri::command]
 fn export_hartvault_capsule(state: State<'_, AppState>, output_path: String) -> Result<String, String> {
@@ -733,7 +714,6 @@ fn main() {
             inspect_evm_address_cmd,
             semantic_search_space,
             deep_neural_search_toolkit,
-            configure_and_push_cloud_sync,
             export_hartvault_capsule,
             open_hardened_tab,
             get_security_posture,

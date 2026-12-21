@@ -35,8 +35,11 @@ pub struct SpaceMeta {
     pub theme_scene: String,
     pub default_station_query: String,
     pub ephemeral_burner: bool,
+    #[serde(default)]
     pub cloud_sync_enabled: bool,
+    #[serde(default)]
     pub sync_endpoint: String,
+    #[serde(default)]
     pub sync_account_id: String,
     pub vault_version: u64,
     pub created_at: u64,
@@ -671,30 +674,6 @@ pub fn build_search_corpus(payload: &VaultPayload) -> Vec<SearchableDoc> {
     docs
 }
 
-/// Blind Zero-Knowledge Cloud Sync push over Hybrid PQC TLS 1.3 (`X25519MLKEM768`)
-pub fn push_blind_cloud_sync(state: &UnlockedSpaceState) -> Result<u64, String> {
-    if state.meta.ephemeral_burner {
-        return Err("Ephemeral Burner Spaces cannot be synced to cloud.".into());
-    }
-    let enc = encrypt_vault_payload_pqc(state, state.version_etag)?;
-    let url = format!(
-        "{}/v1/spaces/{}/vault",
-        state.meta.sync_endpoint.trim_end_matches('/'),
-        state.meta.id
-    );
-    let agent = crate::security::build_pqc_http_agent()?;
-    let auth_header = format!("Bearer {}", hex::encode(&*state.auth_key));
-    agent
-        .put(&url)
-        .set("Authorization", &auth_header)
-        .set("X-Hart-PQC-Suite", "FIPS-203-ML-KEM-1024+FIPS-204-ML-DSA-87")
-        .send_json(serde_json::json!({
-            "meta": state.meta,
-            "encrypted_vault": enc,
-        }))
-        .map_err(|e| format!("PQC Cloud Sync failed: {e}"))?;
-    Ok(state.version_etag)
-}
 
 /// Exports a portable `.hartvault` capsule signed with NIST FIPS 205 SLH-DSA-SHAKE-256f + BLAKE3 + SHA-384
 pub fn export_capsule_file(state: &UnlockedSpaceState, dest: &Path) -> Result<(), String> {
@@ -736,7 +715,7 @@ mod tests {
                 default_station_query: "Flash FM".into(),
                 ephemeral_burner: false,
                 cloud_sync_enabled: false,
-                sync_endpoint: "https://sync.hartavenuebrowser.tech".into(),
+                sync_endpoint: String::new(),
                 sync_account_id: String::new(),
                 vault_version: 1,
                 created_at: 1700000000,

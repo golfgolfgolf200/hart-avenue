@@ -562,7 +562,7 @@ fn semantic_search_space(
 
 
 #[tauri::command]
-fn export_hartvault_capsule(state: State<'_, AppState>, output_path: String) -> Result<String, String> {
+async fn export_hartvault_capsule(state: State<'_, AppState>, output_path: String) -> Result<String, String> {
     let guard = state.active_space.read().map_err(|_| "Lock poisoned")?;
     let space = guard.as_ref().ok_or("Vault locked")?;
     let dest = if output_path.trim().is_empty() {

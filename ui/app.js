@@ -623,10 +623,20 @@
   };
 
   document.getElementById("exportCapsuleBtn").onclick = async () => {
+    const btn = document.getElementById("exportCapsuleBtn");
+    const prev = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳";
+    setStatus("Signing & exporting .hartvault backup capsule...", false);
     try {
       const p = await invoke("export_hartvault_capsule", { outputPath: "" });
       setStatus(`Exported encrypted backup capsule: ${p}`, false);
-    } catch (e) { setStatus(String(e), true); }
+    } catch (e) {
+      setStatus(String(e), true);
+    } finally {
+      btn.textContent = prev;
+      btn.disabled = false;
+    }
   };
 
   
@@ -745,4 +755,264 @@
   syncBeachContrastClass();
   const bgTarget = document.getElementById("bgLayer") || document.body;
   new MutationObserver(syncBeachContrastClass).observe(bgTarget, { attributes: true, attributeFilter: ["style", "class"] });
+})();
+
+
+(function initBrainCommandPalette() {
+  const backdrop = document.getElementById("brainPaletteBackdrop");
+  const input = document.getElementById("brainPaletteInput");
+  const results = document.getElementById("brainPaletteResults");
+  if (!backdrop || !input || !results) return;
+
+  const quickTools = [
+    { label: "🌐 Space Home & GameRadioDB", ws: "ws-home" },
+    { label: "📝 Hart Write — Encrypted Docs", ws: "ws-write" },
+    { label: "📊 Hart Grid — Encrypted Sheets", ws: "ws-grid" },
+    { label: "🧠 Hart Brain — Full Semantic Search", ws: "ws-brain" },
+    { label: "🛡️ Anti-Venom — EVM Address Guard", ws: "ws-antivenom" },
+    { label: "🎮 Gamer Pinboard & Focus Lock", ws: "ws-gamer" },
+    { label: "🔑 Open Vault & 2FA Drawer", action: () => document.getElementById("openVaultDrawerBtn")?.click() },
+  ];
+
+  function openPalette() {
+    if (!document.body.classList.contains("space-unlocked")) return;
+    backdrop.classList.add("open");
+    input.value = "";
+    renderQuickTools("");
+    setTimeout(() => input.focus(), 20);
+  }
+  function closePalette() {
+    backdrop.classList.remove("open");
+  }
+  function switchWs(wsId) {
+    document.querySelector(`.ws-tab[data-ws="${wsId}"]`)?.click();
+    closePalette();
+  }
+  function renderQuickTools(q) {
+    const ql = q.trim().toLowerCase();
+    const filtered = quickTools.filter(t => !ql || t.label.toLowerCase().includes(ql));
+    results.innerHTML = "";
+    filtered.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "brain-palette-item";
+      btn.textContent = t.label;
+      btn.onclick = () => { if (t.ws) switchWs(t.ws); else { t.action(); closePalette(); } };
+      results.appendChild(btn);
+    });
+  }
+
+  let debounceTimer = null;
+  input.addEventListener("input", () => {
+    const q = input.value.trim();
+    renderQuickTools(q);
+    clearTimeout(debounceTimer);
+    if (q.length < 2) return;
+    debounceTimer = setTimeout(async () => {
+      try {
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (!invoke) return;
+        const hits = await invoke("semantic_search_space", { query: q, limit: 6 });
+        if (!Array.isArray(hits) || !hits.length) return;
+        hits.forEach(h => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "brain-palette-item";
+          btn.innerHTML = `<strong>${h.title || h.source || "Match"}</strong><div style="color:var(--muted);font-size:11px;margin-top:2px;">${(h.snippet || "").slice(0, 140)}</div>`;
+          btn.onclick = () => { switchWs("ws-brain"); };
+          results.appendChild(btn);
+        });
+      } catch (_) {}
+    }, 180);
+  });
+
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closePalette(); });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop.classList.contains("open")) closePalette(); else openPalette();
+    } else if (e.key === "Escape" && backdrop.classList.contains("open")) {
+      closePalette();
+    }
+  });
+})();
+
+
+(function initHeaderPopoversAndSidebar() {
+  const sidebarBtn = document.getElementById("sidebarToggleBtn");
+  const pqcBtn = document.getElementById("pqcMatrixBtn");
+  const pqcPop = document.getElementById("pqcMatrixPopover");
+  const themeBtn = document.getElementById("themePopoverBtn");
+  const themePop = document.getElementById("themePopover");
+
+  if (localStorage.getItem("hart_sidebar_collapsed") === "1") {
+    document.body.classList.add("sidebar-collapsed");
+  }
+  if (sidebarBtn) {
+    sidebarBtn.onclick = () => {
+      const collapsed = document.body.classList.toggle("sidebar-collapsed");
+      localStorage.setItem("hart_sidebar_collapsed", collapsed ? "1" : "0");
+    };
+  }
+  function closeAll() {
+    pqcPop?.classList.remove("open");
+    themePop?.classList.remove("open");
+  }
+  pqcBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const wasOpen = pqcPop.classList.contains("open");
+    closeAll();
+    if (!wasOpen) pqcPop.classList.add("open");
+  });
+  themeBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const wasOpen = themePop.classList.contains("open");
+    closeAll();
+    if (!wasOpen) themePop.classList.add("open");
+  });
+  themePop?.querySelectorAll(".theme-btn").forEach((b) => {
+    b.addEventListener("click", () => closeAll());
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".header-popover-wrap")) closeAll();
+  });
+})();
+
+
+(function initCustomizableDock() {
+  const STORAGE_KEY = "hart_dock_links_v1";
+  const HIDE_KEY = "hart_dock_hidden";
+  const DEFAULT_LINKS = [
+    { label: "Mix 1 (Liked Music)", url: "https://www.youtube.com/playlist?list=PLYUNSnm_CxY8" },
+    { label: "Mix 2 (The Bussiness)", url: "https://www.youtube.com/playlist?list=PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v" },
+    { label: "Mix 3 (The Bussiness 2)", url: "https://www.youtube.com/playlist?list=PLSC_5yJqYJCLiS6Vfvl1wBA1WQGptyVcGX" },
+    { label: "☕ Support Me", url: "https://buymeacoffee.com/joshindustries", accent: true },
+  ];
+
+  const dock = document.getElementById("bottomDock");
+  const container = document.getElementById("dockButtons");
+  const addToggle = document.getElementById("dockAddToggleBtn");
+  const editToggle = document.getElementById("dockEditToggleBtn");
+  const hideBtn = document.getElementById("dockHideBtn");
+  const menuToggle = document.getElementById("toggleDockMenuBtn");
+  const addForm = document.getElementById("dockAddForm");
+  const labelInput = document.getElementById("dockNewLabel");
+  const urlInput = document.getElementById("dockNewUrl");
+  const savePinBtn = document.getElementById("dockSavePinBtn");
+  const resetBtn = document.getElementById("dockResetBtn");
+  if (!dock || !container) return;
+
+  function loadLinks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return DEFAULT_LINKS.slice();
+  }
+
+  function saveLinks(links) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+  }
+
+  function setDockHidden(hidden) {
+    document.body.classList.toggle("dock-hidden", hidden);
+    localStorage.setItem(HIDE_KEY, hidden ? "1" : "0");
+    if (menuToggle) {
+      menuToggle.textContent = hidden ? "📌 Show Bottom Dock" : "📌 Hide Bottom Dock";
+    }
+  }
+
+  function renderDock() {
+    const links = loadLinks();
+    container.innerHTML = "";
+    links.forEach((item, idx) => {
+      const wrap = document.createElement("span");
+      wrap.className = "dock-item-wrap";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile dock-btn";
+      btn.textContent = item.label;
+      if (item.accent) {
+        btn.style.borderColor = "var(--accent)";
+        btn.style.color = "var(--accent)";
+      }
+      btn.onclick = async () => {
+        try {
+          const invoke = window.__TAURI__?.core?.invoke;
+          if (invoke) {
+            await invoke("open_hardened_tab", { input: item.url, title: item.label });
+          } else {
+            window.open(item.url, "_blank", "noopener");
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "dock-del-btn";
+      del.title = `Remove ${item.label}`;
+      del.textContent = "×";
+      del.onclick = (e) => {
+        e.stopPropagation();
+        const next = loadLinks();
+        next.splice(idx, 1);
+        saveLinks(next);
+        renderDock();
+      };
+
+      wrap.appendChild(btn);
+      wrap.appendChild(del);
+      container.appendChild(wrap);
+    });
+  }
+
+  addToggle?.addEventListener("click", () => {
+    const open = addForm.classList.toggle("open");
+    addToggle.classList.toggle("active", open);
+    if (open) labelInput?.focus();
+  });
+
+  editToggle?.addEventListener("click", () => {
+    const editing = dock.classList.toggle("editing");
+    editToggle.classList.toggle("active", editing);
+  });
+
+  savePinBtn?.addEventListener("click", () => {
+    const label = (labelInput.value || "").trim();
+    let url = (urlInput.value || "").trim();
+    if (!label || !url) return;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    const links = loadLinks();
+    links.push({ label, url });
+    saveLinks(links);
+    labelInput.value = "";
+    urlInput.value = "";
+    addForm.classList.remove("open");
+    addToggle.classList.remove("active");
+    renderDock();
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    saveLinks(DEFAULT_LINKS.slice());
+    dock.classList.remove("editing");
+    editToggle?.classList.remove("active");
+    addForm?.classList.remove("open");
+    addToggle?.classList.remove("active");
+    renderDock();
+  });
+
+  hideBtn?.addEventListener("click", () => setDockHidden(true));
+  menuToggle?.addEventListener("click", () => {
+    setDockHidden(!document.body.classList.contains("dock-hidden"));
+    document.getElementById("themePopover")?.classList.remove("open");
+  });
+
+  setDockHidden(localStorage.getItem(HIDE_KEY) === "1");
+  renderDock();
 })();

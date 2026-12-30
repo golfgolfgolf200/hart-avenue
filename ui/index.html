@@ -507,6 +507,273 @@
       background: rgba(8, 6, 22, 0.86) !important;
     }
 
+  
+    /* === Private Spaces Vertical Icon Rail & Ctrl+K Palette === */
+    .space-shell {
+      display: flex;
+      flex: 1;
+      gap: 12px;
+      min-height: 0;
+      position: relative;
+      z-index: 2;
+    }
+    .space-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .logged-in-ribbon {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 56px;
+      flex-shrink: 0;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      gap: 8px;
+    }
+    body.space-unlocked .logged-in-ribbon { display: flex; }
+    .rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .rail-divider {
+      width: 28px;
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .logged-in-ribbon .ws-tab,
+    .logged-in-ribbon .rail-action {
+      width: 40px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .logged-in-ribbon .ws-tab.active,
+    .logged-in-ribbon .ws-tab:hover,
+    .logged-in-ribbon .rail-action:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.14);
+    }
+    .logged-in-ribbon .rail-action.danger {
+      color: #fecdd3;
+    }
+    .logged-in-ribbon .rail-action.danger:hover {
+      border-color: #fb7185;
+      background: rgba(251, 113, 133, 0.16);
+    }
+    .upgrade-banner { display: none !important; }
+    .brain-palette-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 14, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+      z-index: 60;
+    }
+    .brain-palette-backdrop.open { display: flex; }
+    .brain-palette {
+      width: 560px;
+      max-width: 92vw;
+      background: rgba(8, 6, 22, 0.97);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .brain-palette-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brain-palette-row input {
+      flex: 1;
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    .brain-palette-results {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .brain-palette-item {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brain-palette-item:hover {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+  
+    /* === #2 Header De-Clutter & Collapsible Sidebar === */
+    body.sidebar-collapsed aside {
+      display: none !important;
+    }
+    .icon-pill-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .header-popover-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .header-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: rgba(8, 6, 22, 0.97);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      z-index: 70;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .header-popover.left {
+      right: auto;
+      left: 0;
+      min-width: 310px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .header-popover.open {
+      display: flex;
+    }
+    .header-popover .theme-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .header-popover .theme-btn {
+      width: 100%;
+      text-align: left;
+      padding: 6px 10px;
+    }
+    .shield-pill.clickable {
+      cursor: pointer;
+      user-select: none;
+    }
+    .shield-pill.clickable:hover {
+      filter: brightness(1.2);
+    }
+
+  
+    /* === #3 Customizable Bottom Dock === */
+    body.dock-hidden .bottom-dock {
+      display: none !important;
+    }
+    .bottom-dock {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dock-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+    }
+    .dock-ctrl-btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .dock-ctrl-btn:hover,
+    .dock-ctrl-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .dock-item-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .dock-del-btn {
+      display: none;
+      margin-left: -6px;
+      margin-right: 2px;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid #fb7185;
+      background: #1f0a14;
+      color: #fecdd3;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .bottom-dock.editing .dock-del-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dock-add-form {
+      display: none;
+      width: 100%;
+      gap: 6px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .dock-add-form.open {
+      display: flex;
+    }
+    .dock-add-form input {
+      font-size: 11px;
+      padding: 5px 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -514,29 +781,40 @@
   <div class="scanline-overlay" aria-hidden="true"></div>
 
   <header>
+    <button type="button" id="sidebarToggleBtn" class="icon-pill-btn" title="Toggle Sidebar (Radio & Tuner)">☰</button>
     <span class="brand-pill">HART AVENUE</span>
-    <span class="shield-pill">POST-QUANTUM HARDENED</span>
+    <div class="header-popover-wrap">
+      <button type="button" id="pqcMatrixBtn" class="shield-pill clickable" title="View Multi-Layer PQC Security Matrix">🛡️ PQC</button>
+      <div id="pqcMatrixPopover" class="header-popover left">
+        <strong style="color:var(--accent);font-size:12px;margin-bottom:2px;">Multi-Layer Security Matrix</strong>
+        <div><strong>L1 PQC TLS 1.3:</strong> X25519MLKEM768 <span class="status-ok">[ON]</span></div>
+        <div><strong>L1 WebRTC:</strong> IP Leak Guard <span class="status-ok">[LOCKED]</span></div>
+        <div><strong>L2 Sandbox:</strong> Site Isolation + dFPI <span class="status-ok">[ON]</span></div>
+        <div><strong>L2 Surface:</strong> USB/BT/Serial/MIDI <span class="status-ok">[BLOCKED]</span></div>
+        <div><strong>L3 PQC Vault:</strong> ML-KEM-1024/DSA-87 <span class="status-ok">[ON]</span></div>
+        <div><strong>L4 Hash/Sign:</strong> SLH-DSA + BLAKE3 <span class="status-ok">[ON]</span></div>
+      </div>
+    </div>
     <input id="omnibox" type="text" placeholder="Enter URL (auto-upgraded to HTTPS) or search privately..." />
     <button id="goBtn" type="button">LAUNCH</button>
     <button type="button" id="openSpaceLoginBtn" class="login-trigger-btn">🔐 Private Spaces Login</button>
-    <div class="theme-pills" role="group" aria-label="HUD Skin Selector">
-      <button type="button" class="theme-btn active" data-theme-choice="neon-synth">Neon Synth</button>
-      <button type="button" class="theme-btn" data-theme-choice="pip-amber">Pip-Amber</button>
-      <button type="button" class="theme-btn" data-theme-choice="night-ops">Night-Ops</button>
-      <button type="button" class="theme-btn" data-theme-choice="street-y2k">Y2K Street</button>
+    <div class="header-popover-wrap">
+      <button type="button" id="themePopoverBtn" class="icon-pill-btn" title="Switch HUD Theme">🎨</button>
+      <div id="themePopover" class="header-popover">
+        <strong style="color:var(--accent);font-size:11px;margin-bottom:2px;">HUD Skin</strong>
+        <div class="theme-pills" role="group" aria-label="HUD Skin Selector">
+          <button type="button" class="theme-btn active" data-theme-choice="neon-synth">Neon Synth</button>
+          <button type="button" class="theme-btn" data-theme-choice="pip-amber">Pip-Amber</button>
+          <button type="button" class="theme-btn" data-theme-choice="night-ops">Night-Ops</button>
+          <button type="button" class="theme-btn" data-theme-choice="street-y2k">Y2K Street</button>
+        </div>
+        <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+        <button type="button" id="toggleDockMenuBtn" class="theme-btn" style="font-size:11px;">📌 Toggle Bottom Dock</button>
+      </div>
     </div>
   </header>
   <main>
     <aside>
-      <h2>Multi-Layer Security Matrix</h2>
-      <div class="card">
-        <div><strong>L1 PQC TLS 1.3: X25519MLKEM768 [ON]</span></div>
-        <div><strong>L1 WebRTC:</strong> IP Leak Guard <span class="status-ok">[LOCKED]</span></div>
-        <div><strong>L2 Sandbox:</strong> Site Isolation + dFPI <span class="status-ok">[ON]</span></div>
-        <div><strong>L2 Surface:</strong> USB/BT/Serial/MIDI <span class="status-ok">[BLOCKED]</span></div>
-        <div><strong>L3 PQC Vault: ML-KEM-1024/DSA-87 [ON]</span></div>
-        <div><strong>L4 Hash/Sign: SLH-DSA + BLAKE3 [ON]</span></div>
-      </div>
       <h2>Hart Avenue FM — 24/7 Live Deck</h2>
       <div class="card" id="hartFmCard" style="border-color:rgba(52,211,153,0.4);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
@@ -565,8 +843,8 @@
       </div>
       <h2>Companion Actions</h2>
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-        <button id="randomCueBtn" type="button">Random Scene Cue (/moments)</button>
-        <button id="openTunerBtn" type="button">Open Full FM Dial (/tuner)</button>
+        <button id="randomCueBtn" type="button" title="Jump to a random in-game music moment on GameRadioDB">🎲 Random Game Music Moment</button>
+        <button id="openTunerBtn" type="button" title="Browse all 293+ in-game radio stations">📻 Browse 293+ Radio Stations</button>
         <button id="openHomeBtn" type="button">Open GameRadioDB.com Home</button>
       </div>
       <div class="card" style="margin-top:auto;margin-bottom:0;padding:10px 12px;">
@@ -608,52 +886,44 @@
             <button type="button" class="scenic-btn" id="scenePauseBtn" title="Pause indefinitely on current scene">⏸ Pause</button>
             <button type="button" class="scenic-btn" id="zenToggleBtn" title="Hide all cards and show artwork only (Shortcut: H)">🖼 Art Only</button>
           </div>
-          <span class="status-badge" id="versionBadge">v0.4.8-PQC</span>
+          <span class="status-badge" id="versionBadge">v0.5.0-PQC</span>
         </div>
       </div>
-      <!-- Logged-In Private Space Navigation Bar (hidden until logged in) -->
-      <div class="logged-in-ribbon" id="loggedInRibbon">
-        <div class="workspace-tabs">
-          <button type="button" class="ws-tab active" data-ws="ws-home">🌐 GameRadioDB &amp; Space Home</button>
-          <button type="button" class="ws-tab" data-ws="ws-write">📝 Hart Write (Free)</button>
-          <button type="button" class="ws-tab" data-ws="ws-grid">📊 Hart Grid (Free)</button>
-          <button type="button" class="ws-tab" data-ws="ws-brain">🧠 Hart Brain AI (Free)</button>
-          <button type="button" class="ws-tab" data-ws="ws-antivenom">🛡️ Anti-Venom (Free)</button>
-          <button type="button" class="ws-tab" data-ws="ws-gamer">🎮 Gamer &amp; Focus (Free)</button>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" id="openVaultDrawerBtn" style="font-size:11px;padding:5px 9px;">🔑 Vault &amp; 2FA</button>
-          <button type="button" id="exportCapsuleBtn" style="font-size:11px;padding:5px 9px;">📦 Backup .hartvault</button>
-          <button type="button" id="lockSpaceBtn" style="font-size:11px;padding:5px 9px;border-color:#fb7185;color:#fecdd3;">🔒 Lock Space</button>
-        </div>
-      </div>
+      <!-- Private Space Shell: Left Icon Rail + Main Workspace -->
+      <div class="space-shell">
+        <nav class="logged-in-ribbon" id="loggedInRibbon" aria-label="Private Space Navigation">
+          <div class="rail-group">
+            <button type="button" class="ws-tab active" data-ws="ws-home" title="Space Home & GameRadioDB">🌐</button>
+            <div class="rail-divider"></div>
+            <button type="button" class="ws-tab" data-ws="ws-write" title="Hart Write — Encrypted Docs">📝</button>
+            <button type="button" class="ws-tab" data-ws="ws-grid" title="Hart Grid — Encrypted Sheets">📊</button>
+            <button type="button" class="ws-tab" data-ws="ws-brain" title="Hart Brain — Semantic Search (Ctrl+K)">🧠</button>
+            <div class="rail-divider"></div>
+            <button type="button" id="openVaultDrawerBtn" class="rail-action" title="Vault & 2FA">🔑</button>
+            <button type="button" class="ws-tab" data-ws="ws-antivenom" title="Anti-Venom — EVM Address Guard">🛡️</button>
+            <div class="rail-divider"></div>
+            <button type="button" class="ws-tab" data-ws="ws-gamer" title="Gamer Pinboard & Focus Lock">🎮</button>
+          </div>
+          <div class="rail-group">
+            <div class="rail-divider"></div>
+            <button type="button" id="exportCapsuleBtn" class="rail-action" title="Backup .hartvault Capsule">📦</button>
+            <button type="button" id="lockSpaceBtn" class="rail-action danger" title="Lock Space & Zeroize Memory">🔒</button>
+          </div>
+        </nav>
 
-      <div id="secretKeyBanner" style="display:none;margin:8px 14px 0;padding:10px 12px;border:1px solid #fbbf24;border-radius:8px;background:rgba(8,6,22,0.95) !important;box-shadow:0 4px 18px rgba(0,0,0,0.7);align-items:center;justify-content:space-between;gap:10px;">
-        <div style="font-size:12px;">
-          <strong style="color:#fbbf24;">⚠️ SAVE YOUR ZERO-KNOWLEDGE SECRET KEY NOW:</strong>
-          <code id="secretKeyBannerCode" style="margin-left:6px;padding:2px 6px;background:rgba(0,0,0,0.45);border-radius:4px;color:#fff;font-size:12px;"></code>
-          <span style="color:var(--muted);font-size:11px;margin-left:6px;">Required with your Master Password to unlock this Space later.</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="copySecretKeyBannerBtn" style="font-size:11px;padding:4px 9px;border-color:#fbbf24;color:#fbbf24;">📋 Copy Key</button>
-          <button type="button" id="dismissSecretKeyBannerBtn" style="font-size:11px;padding:4px 8px;">✕</button>
-        </div>
-      </div>
-      <div class="upgrade-banner" id="upgradeBanner">
-        <div>
-          <strong style="color:var(--accent2);font-size:12px;">✨ 100% LOCAL ZERO-KNOWLEDGE PRIVATE SPACES (FREE &amp; OFFLINE)</strong>
-          <div style="color:var(--muted);font-size:11px;">All workspaces, PQC vaults, and keys stay strictly on your local hardware—zero cloud servers, zero accounts, zero telemetry. Use <strong>Backup .hartvault</strong> above for portable FIPS 205 SLH-DSA-signed backups.</div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="tile" data-url="https://hartavenuebrowser.tech/#support" data-title="Support Hart Avenue Browser" style="padding:6px 11px;border-color:var(--accent2);">
-            <strong style="margin:0;font-size:11px;color:var(--accent2);">⚡ Supporter License</strong>
-          </button>
-        </div>
-      </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-        </div>
-      </div>
-
+        <div class="space-content">
+          <div id="secretKeyBanner" hidden style="display:none;padding:10px 12px;border:1px solid #fbbf24;border-radius:8px;background:rgba(8,6,22,0.95) !important;box-shadow:0 4px 18px rgba(0,0,0,0.7);align-items:center;justify-content:space-between;gap:10px;">
+            <div style="font-size:12px;">
+              <strong style="color:#fbbf24;">⚠️ SAVE YOUR ZERO-KNOWLEDGE SECRET KEY NOW:</strong>
+              <code id="secretKeyBannerCode" style="margin-left:6px;padding:2px 6px;background:rgba(0,0,0,0.45);border-radius:4px;color:#fff;font-size:12px;"></code>
+              <span style="color:var(--muted);font-size:11px;margin-left:6px;">Required with your Master Password to unlock this Space later.</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="copySecretKeyBannerBtn" style="font-size:11px;padding:4px 9px;border-color:#fbbf24;color:#fbbf24;">📋 Copy Key</button>
+              <button type="button" id="dismissSecretKeyBannerBtn" style="font-size:11px;padding:4px 8px;">✕</button>
+            </div>
+          </div>
+          <div class="upgrade-banner" id="upgradeBanner"></div>
       <div id="ws-home" class="ws-subview active">
       <div class="card">
         <strong style="color:var(--accent);font-size:15px;">HART AVENUE PQC — POST-QUANTUM ZERO-KNOWLEDGE BROWSER & VAULT (CNSA 2.0)</strong>
@@ -693,7 +963,7 @@
       <div id="ws-write" class="ws-subview">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;">Hart Write — Zero-Knowledge Document Processor (Free)</h2>
+            <h2 style="margin:0;">Hart Write — Zero-Knowledge Document Processor</h2>
             <span id="writeStats" style="color:var(--accent);font-size:11px;">0 words</span>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
@@ -709,7 +979,7 @@
       <div id="ws-grid" class="ws-subview">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;">Hart Grid — Encrypted Formula Spreadsheet (Free)</h2>
+            <h2 style="margin:0;">Hart Grid — Encrypted Formula Spreadsheet</h2>
             <span style="color:var(--accent);font-size:11px;">=SUM, =AVERAGE, =MIN, =MAX, =COUNT</span>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
@@ -737,7 +1007,7 @@
 
       <div id="ws-antivenom" class="ws-subview">
         <div class="card">
-          <h2>Hart's Anti-Venom — EVM Address Poisoning &amp; Vanity Guard (Free)</h2>
+          <h2>Hart's Anti-Venom — EVM Address Poisoning &amp; Vanity Guard</h2>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <input id="avInspectInput" type="text" placeholder="Paste 0x... EVM address to inspect middle-hex & Keccak-256 visual blocks" />
             <button type="button" id="avInspectBtn">Inspect Address</button>
@@ -754,7 +1024,7 @@
 
       <div id="ws-gamer" class="ws-subview">
         <div class="card">
-          <h2>Gamer Companion Pinboard &amp; Focus Lock (Free)</h2>
+          <h2>Gamer Companion Pinboard &amp; Focus Lock</h2>
           <input id="gamerActiveGame" type="text" placeholder="Active Game / Mission" style="width:100%;margin-bottom:6px;" />
           <textarea id="gamerNotes" rows="5" placeholder="Encrypted walkthroughs, build notes & codes..." style="width:100%;margin-bottom:6px;background:rgba(8,5,22,0.85);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:inherit;"></textarea>
           <div style="display:flex;gap:6px;">
@@ -764,13 +1034,22 @@
         </div>
       </div>
 
-      <div class="bottom-dock">
-        <h2 style="margin:0;white-space:nowrap;">Josh&apos;s Favorites — YouTube Music</h2>
-        <div class="bottom-dock-buttons">
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLYUNSnm_CxY8" data-title="Josh's Favorites — Mix 1: Liked Music">Mix 1 (Liked Music)</button>
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLaW8fU9WZkLBY1sb0yQv2v" data-title="Josh's Favorites — Mix 2: The Bussiness">Mix 2 (The Bussiness)</button>
-          <button type="button" class="tile dock-btn" data-url="https://www.youtube.com/playlist?list=PLSC_5yJqYJCLiS6Vfvl1wBA1WQGptyVcGX" data-title="Josh's Favorites — Mix 3: The Bussiness 2">Mix 3 (The Bussiness 2)</button>
-          <button type="button" class="tile dock-btn" data-url="https://buymeacoffee.com/joshindustries" data-title="Support Josh Industries — Buy Me a Coffee" style="border-color:var(--accent);color:var(--accent);">☕ Support Me</button>
+        </div>
+      </div>
+
+      <div class="bottom-dock" id="bottomDock">
+        <h2 style="margin:0;white-space:nowrap;">Pinned Dock</h2>
+        <div class="bottom-dock-buttons" id="dockButtons"></div>
+        <div class="dock-controls">
+          <button type="button" id="dockAddToggleBtn" class="dock-ctrl-btn" title="Pin a new link">+ Pin</button>
+          <button type="button" id="dockEditToggleBtn" class="dock-ctrl-btn" title="Remove or reset pinned links">✎ Edit</button>
+          <button type="button" id="dockHideBtn" class="dock-ctrl-btn" title="Hide bottom dock (restore in 🎨 menu)">✕</button>
+        </div>
+        <div class="dock-add-form" id="dockAddForm">
+          <input id="dockNewLabel" type="text" placeholder="Label (e.g. Bandcamp)" style="width:150px;" />
+          <input id="dockNewUrl" type="text" placeholder="https://..." style="flex:1;" />
+          <button type="button" id="dockSavePinBtn" class="dock-ctrl-btn active">Save</button>
+          <button type="button" id="dockResetBtn" class="dock-ctrl-btn" title="Restore default pins">Reset</button>
         </div>
       </div>
     </section>
@@ -824,5 +1103,17 @@
   </aside>
 
   <script src="app.js"></script>
+
+  <!-- Global Ctrl+K Hart Brain Command Palette -->
+  <div id="brainPaletteBackdrop" class="brain-palette-backdrop" role="dialog" aria-modal="true" aria-label="Hart Brain Command Palette">
+    <div class="brain-palette">
+      <div class="brain-palette-row">
+        <input id="brainPaletteInput" type="text" placeholder="Search encrypted docs, sheets, notes — or jump to Write, Grid, Vault, Anti-Venom..." />
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap;">ESC to close</span>
+      </div>
+      <div id="brainPaletteResults" class="brain-palette-results"></div>
+    </div>
+  </div>
+
 </body>
 </html>
